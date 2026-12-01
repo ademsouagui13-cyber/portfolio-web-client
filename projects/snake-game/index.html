@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake Arcade 2D &bull; Adem Souagui</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #151d2f;
+      --bg-canvas: #070b12;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(245, 158, 11, 0.4);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --snake-head: #fbbf24;
+      --snake-body: #d97706;
+      --food-color: #10b981;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #151d2f 0%, #070b12 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .top-nav {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateX(-2px);
+    }
+
+    .project-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+    }
+
+    .game-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .game-title-group h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .game-title-group span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sound-toggle-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .sound-toggle-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .scoreboard {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .score-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.5rem 0.4rem;
+      text-align: center;
+    }
+
+    .score-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.15rem;
+    }
+
+    .score-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .score-val.highlight {
+      color: var(--accent);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 390px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+      background: var(--bg-canvas);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 18, 0.88);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .overlay h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: #f87171;
+    }
+
+    .overlay p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.4;
+    }
+
+    .btn-action {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: #fbbf24;
+      transform: scale(1.03);
+    }
+
+    /* Contrôles tactiles D-Pad */
+    .d-pad {
+      display: none;
+      margin-top: 1rem;
+      width: 170px;
+      height: 120px;
+      position: relative;
+    }
+
+    .d-btn {
+      position: absolute;
+      width: 50px;
+      height: 40px;
+      background: #334155;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .d-btn:active {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .d-up { top: 0; left: 60px; }
+    .d-down { bottom: 0; left: 60px; }
+    .d-left { top: 40px; left: 5px; }
+    .d-right { top: 40px; right: 5px; }
+
+    @media (max-width: 600px) {
+      .d-pad { display: block; }
+    }
+
+    .game-footer {
+      width: 100%;
+      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    kbd {
+      background: #334155;
+      color: #f1f5f9;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.65rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <a href="../../index.html#missions" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>Retour au Portfolio</span>
+    </a>
+    <span class="project-tag">Projet Canvas 2D &bull; JS</span>
+  </div>
+
+  <main class="game-card">
+    <div class="game-header">
+      <div class="game-title-group">
+        <h1>Snake Arcade</h1>
+        <span>Adem Souagui &bull; Boucle de jeu 60 FPS</span>
+      </div>
+      <button type="button" class="sound-toggle-btn" id="sound-btn">Son: ON</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-box">
+        <span class="score-label">Score</span>
+        <span class="score-val" id="score-val">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">Record</span>
+        <span class="score-val highlight" id="high-score-val">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">Vitesse</span>
+        <span class="score-val" id="speed-val">Niv. 1</span>
+      </div>
+    </div>
+
+    <div class="canvas-container">
+      <canvas id="game-canvas" width="400" height="400"></canvas>
+      <div class="overlay" id="game-over-overlay">
+        <h2 id="overlay-title">Partie Terminée</h2>
+        <p id="overlay-msg">Votre score : <strong id="final-score" style="color:#fbbf24;">0</strong><br>Appuyez sur Rejouer ou Espace.</p>
+        <button type="button" class="btn-action" id="restart-btn">Rejouer</button>
+      </div>
+    </div>
+
+    <!-- D-pad tactile mobile -->
+    <div class="d-pad">
+      <button type="button" class="d-btn d-up" data-dir="UP">&uarr;</button>
+      <button type="button" class="d-btn d-left" data-dir="LEFT">&larr;</button>
+      <button type="button" class="d-btn d-right" data-dir="RIGHT">&rarr;</button>
+      <button type="button" class="d-btn d-down" data-dir="DOWN">&darr;</button>
+    </div>
+
+    <div class="game-footer">
+      <span>Contrôles : <kbd>&uarr;&darr;&larr;&rarr;</kbd> ou <kbd>WASD</kbd> &bull; <kbd>Espace</kbd> Pause</span>
+      <span id="game-status">Prêt</span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+      const scoreVal = document.getElementById('score-val');
+      const highScoreVal = document.getElementById('high-score-val');
+      const speedVal = document.getElementById('speed-val');
+      const overlay = document.getElementById('game-over-overlay');
+      const overlayTitle = document.getElementById('overlay-title');
+      const overlayMsg = document.getElementById('overlay-msg');
+      const finalScoreEl = document.getElementById('final-score');
+      const restartBtn = document.getElementById('restart-btn');
+      const soundBtn = document.getElementById('sound-btn');
+      const gameStatusEl = document.getElementById('game-status');
+
+      const GRID_SIZE = 20;
+      const TILE_COUNT = canvas.width / GRID_SIZE; // 20 tiles of 20px
+
+      let snake = [];
+      let food = { x: 15, y: 15 };
+      let dx = 1;
+      let dy = 0;
+      let nextDx = 1;
+      let nextDy = 0;
+      let score = 0;
+      let highScore = parseInt(localStorage.getItem('adem-snake-high-score') || '0', 10);
+      let isGameOver = false;
+      let isPaused = false;
+      let soundEnabled = true;
+      let speedLevel = 1;
+      let gameInterval = null;
+      let tickRate = 120; // ms
+
+      highScoreVal.textContent = highScore;
+
+      // Synthèse audio Web Audio API native sans fichier externe
+      let audioCtx = null;
+      function playTone(freq, duration, type = 'sine') {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function initGame() {
+        snake = [
+          { x: 10, y: 10 },
+          { x: 9, y: 10 },
+          { x: 8, y: 10 }
+        ];
+        dx = 1;
+        dy = 0;
+        nextDx = 1;
+        nextDy = 0;
+        score = 0;
+        speedLevel = 1;
+        tickRate = 120;
+        isGameOver = false;
+        isPaused = false;
+        scoreVal.textContent = '0';
+        speedVal.textContent = 'Niv. 1';
+        gameStatusEl.textContent = 'En cours';
+        overlay.classList.remove('active');
+        spawnFood();
+
+        if (gameInterval) clearInterval(gameInterval);
+        gameInterval = setInterval(gameStep, tickRate);
+      }
+
+      function spawnFood() {
+        let valid = false;
+        while (!valid) {
+          food = {
+            x: Math.floor(Math.random() * TILE_COUNT),
+            y: Math.floor(Math.random() * TILE_COUNT)
+          };
+          valid = !snake.some(segment => segment.x === food.x && segment.y === food.y);
+        }
+      }
+
+      function gameStep() {
+        if (isPaused || isGameOver) return;
+
+        dx = nextDx;
+        dy = nextDy;
+
+        const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+        // Détection de collision avec les murs
+        if (head.x < 0 || head.x >= TILE_COUNT || head.y < 0 || head.y >= TILE_COUNT) {
+          endGame();
+          return;
+        }
+
+        // Détection de collision avec le corps
+        if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+          endGame();
+          return;
+        }
+
+        snake.unshift(head);
+
+        // Manger la nourriture
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          scoreVal.textContent = score;
+          playTone(680, 0.1, 'triangle');
+
+          if (score > highScore) {
+            highScore = score;
+            highScoreVal.textContent = highScore;
+            localStorage.setItem('adem-snake-high-score', highScore.toString());
+          }
+
+          // Montée en niveau / accélération progressive
+          if (score % 50 === 0 && tickRate > 60) {
+            speedLevel++;
+            speedVal.textContent = `Niv. ${speedLevel}`;
+            tickRate = Math.max(55, tickRate - 12);
+            clearInterval(gameInterval);
+            gameInterval = setInterval(gameStep, tickRate);
+            playTone(880, 0.15, 'square');
+          }
+
+          spawnFood();
+        } else {
+          snake.pop();
+        }
+
+        draw();
+      }
+
+      function draw() {
+        // Effacer le canvas
+        ctx.fillStyle = '#070b12';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Grille subtile
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= canvas.width; i += GRID_SIZE) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, canvas.height);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(canvas.width, i);
+          ctx.stroke();
+        }
+
+        // Dessiner la nourriture avec aura lumineuse
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        const foodRadius = GRID_SIZE / 2 - 2;
+        ctx.arc(
+          food.x * GRID_SIZE + GRID_SIZE / 2,
+          food.y * GRID_SIZE + GRID_SIZE / 2,
+          foodRadius,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Réinitialiser ombre
+        ctx.shadowBlur = 0;
+
+        // Dessiner le serpent
+        snake.forEach((seg, idx) => {
+          if (idx === 0) {
+            // Tête
+            ctx.fillStyle = '#fbbf24';
+            ctx.shadowColor = 'rgba(251, 191, 36, 0.5)';
+            ctx.shadowBlur = 8;
+          } else {
+            // Corps avec dégradé d'opacité
+            const alpha = Math.max(0.4, 1 - (idx / snake.length) * 0.5);
+            ctx.fillStyle = `rgba(217, 119, 6, ${alpha})`;
+            ctx.shadowBlur = 0;
+          }
+
+          const padding = 1.5;
+          const radius = idx === 0 ? 6 : 4;
+          roundRect(
+            ctx,
+            seg.x * GRID_SIZE + padding,
+            seg.y * GRID_SIZE + padding,
+            GRID_SIZE - padding * 2,
+            GRID_SIZE - padding * 2,
+            radius
+          );
+        });
+
+        ctx.shadowBlur = 0;
+      }
+
+      function roundRect(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function endGame() {
+        isGameOver = true;
+        clearInterval(gameInterval);
+        playTone(180, 0.35, 'sawtooth');
+        finalScoreEl.textContent = score;
+        if (score === highScore && score > 0) {
+          overlayTitle.textContent = 'Nouveau Record !';
+          overlayTitle.style.color = '#fbbf24';
+        } else {
+          overlayTitle.textContent = 'Partie Terminée';
+          overlayTitle.style.color = '#f87171';
+        }
+        overlay.classList.add('active');
+        gameStatusEl.textContent = 'Arrêté';
+      }
+
+      function setDirection(dir) {
+        if (dir === 'UP' && dy !== 1) {
+          nextDx = 0; nextDy = -1;
+        } else if (dir === 'DOWN' && dy !== -1) {
+          nextDx = 0; nextDy = 1;
+        } else if (dir === 'LEFT' && dx !== 1) {
+          nextDx = -1; nextDy = 0;
+        } else if (dir === 'RIGHT' && dx !== -1) {
+          nextDx = 1; nextDy = 0;
+        }
+      }
+
+      // Clavier
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          setDirection('UP');
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          setDirection('DOWN');
+        } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          setDirection('LEFT');
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          setDirection('RIGHT');
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          if (isGameOver) {
+            initGame();
+          } else {
+            isPaused = !isPaused;
+            gameStatusEl.textContent = isPaused ? 'En pause' : 'En cours';
+          }
+        } else if (e.key === 'r' || e.key === 'R') {
+          initGame();
+        }
+      });
+
+      // Contrôles tactiles D-Pad
+      document.querySelectorAll('.d-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setDirection(btn.dataset.dir);
+        });
+      });
+
+      restartBtn.addEventListener('click', initGame);
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? 'Son: ON' : 'Son: OFF';
+      });
+
+      initGame();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dominos Arcade &amp; IA &bull; Adem Souagui</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #151d2f;
+      --bg-board: #080d16;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --green: #10b981;
+      --red: #f87171;
+      --tile-bg: #1e293b;
+      --tile-border: #334155;
+      --pip: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #162036 0%, #070b12 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .top-nav {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateX(-2px);
+    }
+
+    .project-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .game-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .game-title-block h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .game-title-block p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0f19;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-draw {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .btn-draw:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .score-card {
+      background: rgba(8, 13, 22, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .score-card.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .score-status {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-top: 0.15rem;
+      font-weight: 600;
+    }
+
+    .score-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .board-area {
+      background: var(--bg-board);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-height: 250px;
+    }
+
+    .zone-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ai-hand {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tile-back {
+      width: 38px;
+      height: 22px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .board-chain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 1.25rem 0.5rem;
+      min-height: 92px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .domino-tile {
+      display: inline-flex;
+      align-items: center;
+      background: var(--tile-bg);
+      border: 1.5px solid var(--tile-border);
+      border-radius: 8px;
+      padding: 5px;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .domino-tile.double-tile {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .domino-tile.playable {
+      cursor: pointer;
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .domino-tile.playable:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.45);
+    }
+
+    .domino-tile.unplayable {
+      opacity: 0.55;
+    }
+
+    .tile-divider {
+      width: 1.5px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+    }
+
+    .pip-face {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+      padding: 2px;
+    }
+
+    .pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--pip);
+    }
+
+    .double-tile .pip {
+      background: var(--accent-hover);
+    }
+
+    .player-hand-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .player-hand {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 46px;
+    }
+
+    .hand-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .log-panel {
+      background: rgba(8, 13, 22, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .log-list {
+      margin-top: 0.5rem;
+      max-height: 115px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .log-item {
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2px solid var(--border-subtle);
+    }
+
+    .log-item.player { border-left-color: #3b82f6; color: #e2e8f0; }
+    .log-item.ai { border-left-color: var(--accent); }
+    .log-item.win { border-left-color: var(--green); color: #34d399; font-weight: 600; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-box p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 1.4rem;
+    }
+
+    @media (max-width: 680px) {
+      .scoreboard { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="../../index.html#missions" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <span>Retour au Portfolio</span>
+    </a>
+    <span class="project-tag">Dominos &amp; Heuristique IA</span>
+  </div>
+
+  <main class="game-shell">
+    <div class="game-header">
+      <div class="game-title-block">
+        <h1>Dominos Arcade &amp; Adversaire IA</h1>
+        <p>Adem Souagui — Adaptation web interactive de mon projet Python dominos-game</p>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="btn btn-primary" id="restart-btn">Nouvelle partie</button>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-card" id="card-player">
+        <div>
+          <span class="score-label">Vous (Joueur)</span>
+          <span class="score-status" id="status-player">À vous de jouer</span>
+        </div>
+        <span class="score-num" id="score-player">0</span>
+      </div>
+      <div class="score-card" id="card-ai">
+        <div>
+          <span class="score-label">Adversaire IA</span>
+          <span class="score-status" id="status-ai">En attente</span>
+        </div>
+        <span class="score-num" id="score-ai">0</span>
+      </div>
+      <div class="score-card">
+        <div>
+          <span class="score-label">Pioche restante</span>
+          <span class="score-status" id="ends-status">Extrémités : - | -</span>
+        </div>
+        <span class="score-num" id="boneyard-count">0</span>
+      </div>
+    </div>
+
+    <section class="board-area">
+      <div class="zone-label">
+        <span>Main de l'IA</span>
+        <span id="ai-tile-count">7 tuiles</span>
+      </div>
+      <div class="ai-hand" id="ai-hand"></div>
+
+      <div class="zone-label">
+        <span>Plateau de jeu</span>
+        <span id="board-count">0 tuile posée</span>
+      </div>
+      <div class="board-chain" id="board-chain"></div>
+    </section>
+
+    <section class="player-hand-box">
+      <div class="zone-label">
+        <span>Votre main (cliquez sur une tuile verte pour jouer)</span>
+        <span id="player-tile-count">7 tuiles</span>
+      </div>
+      <div class="player-hand" id="player-hand"></div>
+      <div class="hand-actions">
+        <button type="button" class="btn btn-draw" id="draw-btn">Piocher une tuile</button>
+        <button type="button" class="btn" id="pass-btn">Passer le tour</button>
+      </div>
+    </section>
+
+    <section class="log-panel">
+      <div class="zone-label">
+        <span>Journal de partie</span>
+        <button type="button" class="btn" id="clear-log-btn" style="padding: 0.2rem 0.6rem; font-size: 0.72rem;">Effacer</button>
+      </div>
+      <div class="log-list" id="game-log"></div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="end-modal">
+    <div class="modal-box">
+      <h2 id="end-title">Manche terminée</h2>
+      <p id="end-summary"></p>
+      <button type="button" class="btn btn-primary" id="play-again-btn">Rejouer une manche</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PIP_LAYOUTS = {
+        0: [],
+        1: [4],
+        2: [0, 8],
+        3: [0, 4, 8],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+
+      let boneyard = [];
+      let board = [];
+      let playerHand = [];
+      let aiHand = [];
+      let playerScore = 0;
+      let aiScore = 0;
+      let turn = 'player';
+      let isOver = false;
+
+      const elBoard = document.getElementById('board-chain');
+      const elPlayerHand = document.getElementById('player-hand');
+      const elAiHand = document.getElementById('ai-hand');
+      const elLog = document.getElementById('game-log');
+      const elDrawBtn = document.getElementById('draw-btn');
+      const elPassBtn = document.getElementById('pass-btn');
+      const elModal = document.getElementById('end-modal');
+
+      function createDeck() {
+        const deck = [];
+        let id = 0;
+        for (let a = 0; a <= 6; a++) {
+          for (let b = a; b <= 6; b++) {
+            deck.push({ a, b, id: id++ });
+          }
+        }
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      function addLog(text, type = '') {
+        const div = document.createElement('div');
+        div.className = `log-item ${type}`;
+        div.textContent = text;
+        elLog.prepend(div);
+      }
+
+      function getEnds() {
+        if (board.length === 0) return null;
+        return [board[0].a, board[board.length - 1].b];
+      }
+
+      function getPlayableSides(tile) {
+        const ends = getEnds();
+        if (!ends) return ['right'];
+        const sides = [];
+        if (tile.a === ends[0] || tile.b === ends[0]) sides.push('left');
+        if (tile.a === ends[1] || tile.b === ends[1]) sides.push('right');
+        return sides;
+      }
+
+      function placeOnBoard(tile, side) {
+        const ends = getEnds();
+        if (!ends) {
+          board.push({ a: tile.a, b: tile.b, id: tile.id });
+          return true;
+        }
+        if (side === 'right') {
+          const target = ends[1];
+          if (tile.a === target) board.push({ a: tile.a, b: tile.b, id: tile.id });
+          else if (tile.b === target) board.push({ a: tile.b, b: tile.a, id: tile.id });
+          else return false;
+          return true;
+        }
+        const target = ends[0];
+        if (tile.b === target) board.unshift({ a: tile.a, b: tile.b, id: tile.id });
+        else if (tile.a === target) board.unshift({ a: tile.b, b: tile.a, id: tile.id });
+        else return false;
+        return true;
+      }
+
+      function sumPips(hand) {
+        return hand.reduce((acc, t) => acc + t.a + t.b, 0);
+      }
+
+      function checkRoundEnd() {
+        if (playerHand.length === 0) {
+          const pts = sumPips(aiHand);
+          playerScore += 50 + pts;
+          finishRound('Victoire du Joueur !', `Vous avez vidé votre main (+${50 + pts} points).`);
+          return true;
+        }
+        if (aiHand.length === 0) {
+          const pts = sumPips(playerHand);
+          aiScore += 50 + pts;
+          finishRound("Victoire de l'IA", `L'adversaire a posé sa dernière tuile (+${50 + pts} points).`);
+          return true;
+        }
+        const pValid = playerHand.some((t) => getPlayableSides(t).length > 0);
+        const aValid = aiHand.some((t) => getPlayableSides(t).length > 0);
+        if (boneyard.length === 0 && !pValid && !aValid) {
+          const pPips = sumPips(playerHand);
+          const aPips = sumPips(aiHand);
+          if (pPips <= aPips) {
+            playerScore += aPips;
+            finishRound('Partie bloquée — Vous gagnez !', `Moins de points en main (${pPips} contre ${aPips} pour l'IA).`);
+          } else {
+            aiScore += pPips;
+            finishRound("Partie bloquée — L'IA gagne", `L'IA avait moins de points (${aPips} contre ${pPips}).`);
+          }
+          return true;
+        }
+        return false;
+      }
+
+      function finishRound(title, msg) {
+        isOver = true;
+        addLog(`${title} — ${msg}`, 'win');
+        document.getElementById('end-title').textContent = title;
+        document.getElementById('end-summary').textContent = msg;
+        elModal.classList.add('active');
+        render();
+      }
+
+      function createPipFace(val) {
+        const face = document.createElement('div');
+        face.className = 'pip-face';
+        const active = PIP_LAYOUTS[val] || [];
+        for (let i = 0; i < 9; i++) {
+          const cell = document.createElement('span');
+          if (active.includes(i)) cell.className = 'pip';
+          face.appendChild(cell);
+        }
+        return face;
+      }
+
+      function buildTileElement(tile, playable) {
+        const el = document.createElement('div');
+        el.className = 'domino-tile';
+        if (tile.a === tile.b) el.classList.add('double-tile');
+        if (playable === true) el.classList.add('playable');
+        if (playable === false) el.classList.add('unplayable');
+
+        el.appendChild(createPipFace(tile.a));
+        const div = document.createElement('div');
+        div.className = 'tile-divider';
+        el.appendChild(div);
+        el.appendChild(createPipFace(tile.b));
+        return el;
+      }
+
+      function render() {
+        document.getElementById('score-player').textContent = playerScore;
+        document.getElementById('score-ai').textContent = aiScore;
+        document.getElementById('boneyard-count').textContent = boneyard.length;
+        document.getElementById('player-tile-count').textContent = `${playerHand.length} tuile${playerHand.length > 1 ? 's' : ''}`;
+        document.getElementById('ai-tile-count').textContent = `${aiHand.length} tuile${aiHand.length > 1 ? 's' : ''}`;
+        document.getElementById('board-count').textContent = `${board.length} tuile${board.length > 1 ? 's' : ''} posée${board.length > 1 ? 's' : ''}`;
+
+        const ends = getEnds();
+        document.getElementById('ends-status').textContent = ends ? `Extrémités : ${ends[0]} | ${ends[1]}` : 'Extrémités : - | -';
+
+        const pCard = document.getElementById('card-player');
+        const aCard = document.getElementById('card-ai');
+        pCard.classList.toggle('active-turn', !isOver && turn === 'player');
+        aCard.classList.toggle('active-turn', !isOver && turn === 'ai');
+        document.getElementById('status-player').textContent = isOver ? 'Terminé' : (turn === 'player' ? 'À vous de jouer' : 'En attente');
+        document.getElementById('status-ai').textContent = isOver ? 'Terminé' : (turn === 'ai' ? 'Réflexion...' : 'En attente');
+
+        elAiHand.innerHTML = '';
+        for (let i = 0; i < aiHand.length; i++) {
+          const b = document.createElement('div');
+          b.className = 'tile-back';
+          elAiHand.appendChild(b);
+        }
+
+        elBoard.innerHTML = '';
+        board.forEach((tile) => {
+          elBoard.appendChild(buildTileElement(tile, null));
+        });
+
+        let hasValid = false;
+        elPlayerHand.innerHTML = '';
+        playerHand.forEach((tile) => {
+          const sides = getPlayableSides(tile);
+          const canPlay = !isOver && turn === 'player' && sides.length > 0;
+          if (canPlay) hasValid = true;
+          const tileEl = buildTileElement(tile, canPlay);
+          if (canPlay) {
+            tileEl.addEventListener('click', () => playPlayerTile(tile, sides[0]));
+          }
+          elPlayerHand.appendChild(tileEl);
+        });
+
+        elDrawBtn.disabled = isOver || turn !== 'player' || hasValid || boneyard.length === 0;
+        elPassBtn.disabled = isOver || turn !== 'player' || hasValid || boneyard.length > 0;
+      }
+
+      function playPlayerTile(tile, side) {
+        if (isOver || turn !== 'player') return;
+        placeOnBoard(tile, side);
+        playerHand = playerHand.filter((t) => t.id !== tile.id);
+        addLog(`Vous avez joué [${tile.a} | ${tile.b}]`, 'player');
+        if (checkRoundEnd()) return;
+        turn = 'ai';
+        render();
+        setTimeout(runAiTurn, 600);
+      }
+
+      function runAiTurn() {
+        if (isOver || turn !== 'ai') return;
+        const candidates = aiHand.filter((t) => getPlayableSides(t).length > 0);
+        if (candidates.length > 0) {
+          // Heuristique IA : prioriser les doubles et les plus gros totaux de points
+          candidates.sort((x, y) => {
+            const xD = x.a === x.b ? 1 : 0;
+            const yD = y.a === y.b ? 1 : 0;
+            if (xD !== yD) return yD - xD;
+            return (y.a + y.b) - (x.a + x.b);
+          });
+          const pick = candidates[0];
+          const side = getPlayableSides(pick)[0];
+          placeOnBoard(pick, side);
+          aiHand = aiHand.filter((t) => t.id !== pick.id);
+          addLog(`L'IA a joué [${pick.a} | ${pick.b}]`, 'ai');
+        } else if (boneyard.length > 0) {
+          const drawn = boneyard.pop();
+          aiHand.push(drawn);
+          addLog("L'IA a pioché une tuile.", 'ai');
+          render();
+          setTimeout(runAiTurn, 450);
+          return;
+        } else {
+          addLog("L'IA passe son tour (aucun coup possible).", 'ai');
+        }
+
+        if (checkRoundEnd()) return;
+        turn = 'player';
+        render();
+      }
+
+      function startNewRound(resetScores = false) {
+        if (resetScores) {
+          playerScore = 0;
+          aiScore = 0;
+          elLog.innerHTML = '';
+        }
+        elModal.classList.remove('active');
+        isOver = false;
+        boneyard = createDeck();
+        playerHand = boneyard.splice(0, 7);
+        aiHand = boneyard.splice(0, 7);
+
+        // Trouver le plus haut double entre les deux mains pour démarrer
+        let starter = null;
+        let starterOwner = 'player';
+        for (let pip = 6; pip >= 0; pip--) {
+          const pMatch = playerHand.find((t) => t.a === pip && t.b === pip);
+          const aMatch = aiHand.find((t) => t.a === pip && t.b === pip);
+          if (pMatch) { starter = pMatch; starterOwner = 'player'; break; }
+          if (aMatch) { starter = aMatch; starterOwner = 'ai'; break; }
+        }
+        if (!starter) {
+          starter = playerHand[0];
+          starterOwner = 'player';
+        }
+
+        board = [{ a: starter.a, b: starter.b, id: starter.id }];
+        if (starterOwner === 'player') {
+          playerHand = playerHand.filter((t) => t.id !== starter.id);
+          turn = 'ai';
+          addLog(`Manche lancée : vous posez [${starter.a} | ${starter.b}].`, 'player');
+          render();
+          setTimeout(runAiTurn, 650);
+        } else {
+          aiHand = aiHand.filter((t) => t.id !== starter.id);
+          turn = 'player';
+          addLog(`Manche lancée : l'IA pose [${starter.a} | ${starter.b}].`, 'ai');
+          render();
+        }
+      }
+
+      elDrawBtn.addEventListener('click', () => {
+        if (isOver || turn !== 'player' || boneyard.length === 0) return;
+        const drawn = boneyard.pop();
+        playerHand.push(drawn);
+        addLog(`Vous avez pioché [${drawn.a} | ${drawn.b}].`, 'player');
+        render();
+      });
+
+      elPassBtn.addEventListener('click', () => {
+        if (isOver || turn !== 'player') return;
+        addLog('Vous passez votre tour.', 'player');
+        turn = 'ai';
+        render();
+        setTimeout(runAiTurn, 600);
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', () => startNewRound(true));
+      document.getElementById('play-again-btn').addEventListener('click', () => startNewRound(false));
+      document.getElementById('clear-log-btn').addEventListener('click', () => { elLog.innerHTML = ''; });
+
+      startNewRound(true);
+    })();
+  </script>
+</body>
+</html>
