@@ -1,1189 +1,1761 @@
-/**
- * ============================================================================
- * MAIN.JS — Logique Applicative & Manipulation du DOM (Vanilla ES6+)
- * Portfolio : Adem Souagui &bull; Collège La Cité (Matricule 2754622)
- * Cours     : Introduction à la programmation Web client (UA3)
- * ============================================================================
- */
+/* ============================================================================
+   MAIN.JS — logique du portfolio (JavaScript natif, aucun framework)
 
-let currentLang = 'fr';
-let sfxMuted = false;
+   SOMMAIRE
+   01. État & utilitaires
+   02. Langue
+   03. Thème
+   04. Navigation
+   05. Barre de progression
+   06. Compétences (données -> DOM, jauges et contextes)
+   07. Projets (données -> DOM, filtres, recherche, accordéon)
+   08. Formulaire de contact
+   09. Modales (diagnostic + détails projet)
+   10. Petits détails (copie courriel, année, horloge)
+   ============================================================================ */
 
-function playSfxClick(pitch = 600) {
-  if (sfxMuted) return;
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(pitch, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.08, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.13);
-  } catch (e) {}
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  initWarpGate();
-  initSfxToggle();
-  initLanguage();
-  initTheme();
-  initNavigation();
-  initBackToTop();
-  initNetworkCanvas();
-  initProjets();
-  initContactForm();
-  initEmailCopy();
-  initCopyrightYear();
-  initBenchmarkModal();
-  initProjectDetailsModal();
-});
+'use strict';
 
 /* ----------------------------------------------------------------------------
-   1. GESTION DU BILINGUISME SANS RECHARGEMENT (FR / EN)
+   01. ÉTAT & UTILITAIRES
    ---------------------------------------------------------------------------- */
-function initSfxToggle() {
-  const sfxBtn = document.getElementById('sfx-toggle');
-  const sfxText = document.getElementById('sfx-text');
-  if (!sfxBtn) return;
+const state = {
+  lang: 'fr',
+  cat: 'all',
+  query: ''
+};
 
-  sfxBtn.addEventListener('click', () => {
-    sfxMuted = !sfxMuted;
-    sfxBtn.classList.toggle('muted', sfxMuted);
-    if (sfxText) sfxText.textContent = sfxMuted ? 'SFX: OFF' : 'SFX: ON';
-    if (!sfxMuted) playSfxClick(800);
-  });
+const KEY_LANG = 'adem-portfolio-lang';
+const KEY_THEME = 'adem-portfolio-theme';
+const KEY_DRAFT = 'adem-contact-draft';
+
+// Le site reste utilisable si le navigateur bloque le stockage local.
+const storage = {
+  getItem(key) { try { return localStorage.getItem(key); } catch (error) { return null; } },
+  setItem(key, value) { try { localStorage.setItem(key, value); } catch (error) { /* facultatif */ } },
+  removeItem(key) { try { localStorage.removeItem(key); } catch (error) { /* facultatif */ } }
+};
+
+/** Traduit une clé dans la langue courante. Retourne '' si absente. */
+function t(key) {
+  const dict = I18N_TRANSLATIONS[state.lang];
+  return (dict && dict[key]) || '';
 }
 
-function initLanguage() {
-  const langBtn = document.getElementById('lang-toggle-btn');
-  const savedLang = localStorage.getItem('adem-portfolio-lang') || 'fr';
+/** Neutralise le HTML d'une chaîne avant injection. */
+function esc(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
 
-  definirLangue(savedLang);
+function $(sel, root = document) { return root.querySelector(sel); }
+function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
 
-  if (langBtn) {
-    langBtn.addEventListener('click', () => {
-      const nextLang = currentLang === 'fr' ? 'en' : 'fr';
-      definirLangue(nextLang);
+/** Compteur de caractères du formulaire (appelé aussi au changement de langue).
+ *  Il affiche la place restante sur le maximum autorisé, pas le minimum requis :
+ *  un compteur qui monte vers 2000 se comprend d'un coup d'œil. */
+function majCompteur() {
+  const compteur = $('#char-count');
+  const message = $('#message');
+  if (!compteur || !message) return;
+  const max = (typeof CONTACT_CONFIG !== 'undefined' && CONTACT_CONFIG.limites)
+    ? CONTACT_CONFIG.limites.message : 2000;
+  const n = message.value.length;
+  compteur.textContent = n + ' / ' + max;
+  compteur.style.color = n > max * 0.9 ? 'var(--err)' : (n >= 10 ? 'var(--ok)' : '');
+}
+
+/* ----------------------------------------------------------------------------
+   02. LANGUE
+   ---------------------------------------------------------------------------- */
+function initLangue() {
+  const saved = storage.getItem(KEY_LANG);
+  appliquerLangue(saved === 'en' ? 'en' : 'fr');
+
+  const btn = $('#lang-toggle');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      appliquerLangue(state.lang === 'fr' ? 'en' : 'fr');
     });
   }
 }
 
-function definirLangue(lang) {
-  if (!I18N_TRANSLATIONS || !I18N_TRANSLATIONS[lang]) return;
-  currentLang = lang;
-  localStorage.setItem('adem-portfolio-lang', lang);
+function appliquerLangue(lang) {
+  const dict = I18N_TRANSLATIONS[lang];
+  if (!dict) return;
+
+  state.lang = lang;
+  storage.setItem(KEY_LANG, lang);
   document.documentElement.setAttribute('lang', lang);
 
-  if (I18N_TRANSLATIONS[lang]['page_title']) {
-    document.title = I18N_TRANSLATIONS[lang]['page_title'];
-  }
+  if (dict.page_title) document.title = dict.page_title;
 
-  const optFr = document.getElementById('lang-fr');
-  const optEn = document.getElementById('lang-en');
-  if (optFr && optEn) {
-    optFr.classList.toggle('active', lang === 'fr');
-    optEn.classList.toggle('active', lang === 'en');
-  }
-
-  const elements = document.querySelectorAll('[data-i18n]');
-  elements.forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    const traduction = I18N_TRANSLATIONS[lang][key];
-    if (traduction) {
-      if (traduction.includes('<') && traduction.includes('>')) {
-        el.innerHTML = traduction;
-      } else {
-        el.textContent = traduction;
-      }
-    }
-  });
-
-  const placeholderEls = document.querySelectorAll('[data-i18n-placeholder]');
-  placeholderEls.forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    const traduction = I18N_TRANSLATIONS[lang][key];
-    if (traduction) {
-      el.placeholder = traduction;
-    }
-  });
-
-  const searchInput = document.getElementById('project-search');
-  if (searchInput && I18N_TRANSLATIONS[lang]['search_placeholder']) {
-    searchInput.placeholder = I18N_TRANSLATIONS[lang]['search_placeholder'];
-  }
-
-  const messageInput = document.getElementById('message');
-  const charCount = document.getElementById('char-count');
-  if (charCount && messageInput) {
-    const len = messageInput.value.length;
-    const minText = I18N_TRANSLATIONS[lang]['form_char_min'] || (lang === 'en' ? 'chars min.' : 'caractères min.');
-    charCount.textContent = `${len} / 10 ${minText}`;
-  }
-
-  if (typeof rechargerProjetsParLangue === 'function') {
-    rechargerProjetsParLangue();
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   2. GESTION DU THÈME CLAIR / SOMBRE
-   ---------------------------------------------------------------------------- */
-function initTheme() {
-  const themeToggleBtn = document.getElementById('theme-toggle');
-  if (!themeToggleBtn) return;
-
-  const savedTheme = localStorage.getItem('adem-portfolio-theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-
-  themeToggleBtn.addEventListener('click', () => {
-    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', nextTheme);
-    localStorage.setItem('adem-portfolio-theme', nextTheme);
-  });
-}
-
-/* ----------------------------------------------------------------------------
-   3. NAVIGATION RESPONSIVE & OBSERVATEUR DE SECTIONS
-   ---------------------------------------------------------------------------- */
-function initNavigation() {
-  const navToggle = document.getElementById('nav-toggle');
-  const mainNav = document.getElementById('main-nav');
-  const navLinks = document.querySelectorAll('.nav-link');
-  const sections = document.querySelectorAll('main section[id]');
-
-  if (navToggle && mainNav) {
-    navToggle.addEventListener('click', () => {
-      const isOpen = mainNav.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        playSfxClick(620);
-        if (mainNav.classList.contains('open')) {
-          mainNav.classList.remove('open');
-          navToggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-    });
-  }
-
-  // Surveillance du défilement pour mettre en valeur le lien actif
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute('id');
-          navLinks.forEach(link => {
-            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
-          });
-        }
-      });
-    }, { rootMargin: '-25% 0px -65% 0px' });
-
-    sections.forEach(sec => observer.observe(sec));
-  }
-}
-
-function initBackToTop() {
-  const backToTopBtn = document.getElementById('back-to-top') || document.querySelector('.back-to-top');
-  if (!backToTopBtn) return;
-
-  backToTopBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    playSfxClick(480);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-}
-
-/* ----------------------------------------------------------------------------
-   4. ARRIÈRE-PLAN CONSTELLATION FLUIDE & ÉPURÉE
-   ---------------------------------------------------------------------------- */
-function initNetworkCanvas() {
-  const canvas = document.getElementById('bg-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  let animationId;
-  let width, height;
-
-  function redimensionner() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  }
-
-  redimensionner();
-  window.addEventListener('resize', redimensionner);
-
-  const nombrePoints = Math.min(Math.floor((window.innerWidth * window.innerHeight) / 22000), 55);
-  const points = [];
-
-  for (let i = 0; i < nombrePoints; i++) {
-    points.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      rayon: Math.random() * 1.5 + 1
-    });
-  }
-
-  function animer() {
-    ctx.clearRect(0, 0, width, height);
-
-    for (let i = 0; i < points.length; i++) {
-      const p = points[i];
-      p.x += p.vx;
-      p.y += p.vy;
-
-      if (p.x < 0) p.x = width;
-      if (p.x > width) p.x = 0;
-      if (p.y < 0) p.y = height;
-      if (p.y > height) p.y = 0;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.rayon, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.45)';
-      ctx.fill();
-
-      for (let j = i + 1; j < points.length; j++) {
-        const p2 = points[j];
-        const dx = p.x - p2.x;
-        const dy = p.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < 130) {
-          const alpha = (1 - dist / 130) * 0.14;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(52, 211, 153, ${alpha})`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
-      }
-    }
-
-    animationId = requestAnimationFrame(animer);
-  }
-
-  animer();
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      cancelAnimationFrame(animationId);
+  // Textes
+  $$('[data-i18n]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n')];
+    if (!value) return; // pas de clé : on garde le français du HTML
+    if (value.indexOf('<') !== -1) {
+      el.innerHTML = value;
     } else {
-      animer();
+      el.textContent = value;
     }
+  });
+
+  // Placeholders
+  $$('[data-i18n-placeholder]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n-placeholder')];
+    if (value) el.setAttribute('placeholder', value);
+  });
+
+  // Attributs traduits : libellés d'accessibilité et texte alternatif
+  $$('[data-i18n-aria]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n-aria')];
+    if (value) el.setAttribute('aria-label', value);
+  });
+  $$('[data-i18n-alt]').forEach((el) => {
+    const value = dict[el.getAttribute('data-i18n-alt')];
+    if (value) el.setAttribute('alt', value);
+  });
+
+  // Pastilles FR / EN
+  const fr = $('#lang-fr');
+  const en = $('#lang-en');
+  if (fr) fr.classList.toggle('is-on', lang === 'fr');
+  if (en) en.classList.toggle('is-on', lang === 'en');
+
+  // Le contenu généré doit suivre la langue
+  rendreCompetences();
+  rendreOnglets();
+  rendreProjets();
+  rendreLabo();
+  majCompteur();
+  majLibellesOutils();
+  placerEncre();
+}
+
+/* ----------------------------------------------------------------------------
+   03. THÈME
+   ---------------------------------------------------------------------------- */
+function appliquerTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const couleur = $('#theme-color');
+  if (couleur) couleur.content = theme === 'dark' ? '#0B0C0B' : '#FFFFFF';
+  majLibellesOutils();
+}
+
+function initTheme() {
+  const systeme = matchMedia('(prefers-color-scheme: dark)');
+  const saved = storage.getItem(KEY_THEME);
+  appliquerTheme(saved === 'dark' || saved === 'light' ? saved : (systeme.matches ? 'dark' : 'light'));
+  const btn = $('#theme-toggle');
+  if (btn) btn.addEventListener('click', () => {
+    const suivant = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    storage.setItem(KEY_THEME, suivant);
+    appliquerTheme(suivant);
+  });
+  systeme.addEventListener('change', (event) => {
+    if (!storage.getItem(KEY_THEME)) appliquerTheme(event.matches ? 'dark' : 'light');
+  });
+}
+
+function majLibellesOutils() {
+  const labels = [
+    ['#theme-toggle', document.documentElement.dataset.theme === 'dark' ? 'theme_light' : 'theme_dark'],
+    ['#nav-toggle', $('#nav')?.classList.contains('is-open') ? 'nav_close' : 'nav_open'],
+    ['#back-top', 'back_top'], ['#btn-copy-email', 'copy_email'],
+    ['#project-search', 'search_label']
+  ];
+  labels.forEach(([selector, key]) => {
+    const el = $(selector);
+    if (el) { el.setAttribute('aria-label', t(key)); el.title = t(key); }
+  });
+  $$('.modal__x').forEach((el) => el.setAttribute('aria-label', t('modal_close')));
+  const themeBtn = $('#theme-toggle');
+  if (themeBtn) themeBtn.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+}
+
+function initFond() {
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  const precis = matchMedia('(hover: hover) and (pointer: fine)');
+  const fond = $('#ambient');
+
+  const anime = () => document.documentElement.dataset.motion === 'on';
+
+  // Le fond tourne en permanence. Seule la préférence système d'accessibilité
+  // peut le mettre en pause : ce n'est pas un réglage du site.
+  const appliquer = () => {
+    document.documentElement.dataset.motion = reduit.matches ? 'off' : 'on';
+  };
+  appliquer();
+  reduit.addEventListener('change', appliquer);
+
+  if (!fond) return;
+
+  // Le halo suit le curseur, les aurores glissent avec le défilement.
+  // Un seul requestAnimationFrame en attente, jamais deux : rien ne s'empile.
+  let curseurX = window.innerWidth * .5;
+  let curseurY = window.innerHeight * .3;
+  let frame = 0;
+
+  const poser = () => {
+    frame = 0;
+    if (!anime()) return;
+    fond.style.setProperty('--mx', curseurX.toFixed(0) + 'px');
+    fond.style.setProperty('--my', curseurY.toFixed(0) + 'px');
+    document.documentElement.style.setProperty('--scroll', String(Math.round(window.scrollY)));
+
+    // Écart au centre, ramené entre -1 et 1 : le hero s'en sert pour respirer
+    // de quelques pixels. C'est ce qui donne du relief sans rien remuer.
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    document.documentElement.style.setProperty('--dx', ((curseurX - cx) / (cx || 1)).toFixed(3));
+    document.documentElement.style.setProperty('--dy', ((curseurY - cy) / (cy || 1)).toFixed(3));
+  };
+  const planifier = () => { if (!frame) frame = requestAnimationFrame(poser); };
+
+  poser();
+
+  if (precis.matches) {
+    window.addEventListener('pointermove', (event) => {
+      if (!anime()) return;
+      curseurX = event.clientX;
+      curseurY = event.clientY;
+      planifier();
+    }, { passive: true });
+  }
+
+  window.addEventListener('scroll', planifier, { passive: true });
+  window.addEventListener('resize', planifier);
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('is-page-hidden', document.hidden);
   });
 }
 
 /* ----------------------------------------------------------------------------
-   5. RENDU DYNAMIQUE DES PROJETS & RECHERCHE (UA3)
+   03 bis. APPARITIONS ET COMPTEURS
+   Les blocs marqués data-reveal entrent une seule fois, avec un léger décalage.
+   Les chiffres du hero comptent jusqu'à leur valeur réelle quand ils arrivent
+   à l'écran — pas de statistique inventée, seulement une mise en scène.
    ---------------------------------------------------------------------------- */
-let rechargerProjetsParLangue = null;
+function initReveal() {
+  const blocs = $$('[data-reveal]');
+  if (!blocs.length) return;
+
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduit.matches || !('IntersectionObserver' in window)) {
+    blocs.forEach((bloc) => bloc.classList.add('is-in'));
+    return;
+  }
+
+  blocs.forEach((bloc, i) => bloc.style.setProperty('--i', String(i % 4)));
+
+  const observateur = new IntersectionObserver((entrees) => {
+    entrees.forEach((entree) => {
+      if (!entree.isIntersecting) return;
+      entree.target.classList.add('is-in');
+      observateur.unobserve(entree.target);
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: .06 });
+
+  blocs.forEach((bloc) => observateur.observe(bloc));
+}
+
+function initCompteurs() {
+  const chiffres = $$('[data-count]');
+  if (!chiffres.length || !('IntersectionObserver' in window)) return;
+
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const compter = (el) => {
+    const cible = parseInt(el.getAttribute('data-count'), 10) || 0;
+    if (reduit.matches) { el.textContent = String(cible); return; }
+    const debut = performance.now();
+    const duree = 900;
+    const pas = (maintenant) => {
+      const avance = Math.min(1, (maintenant - debut) / duree);
+      // Courbe de sortie : rapide au début, douce à la fin.
+      const valeur = Math.round(cible * (1 - Math.pow(1 - avance, 3)));
+      el.textContent = String(valeur);
+      if (avance < 1) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  };
+
+  const observateur = new IntersectionObserver((entrees) => {
+    entrees.forEach((entree) => {
+      if (!entree.isIntersecting) return;
+      compter(entree.target);
+      observateur.unobserve(entree.target);
+    });
+  }, { threshold: .5 });
+
+  chiffres.forEach((el) => observateur.observe(el));
+}
+
+
+
+/* ----------------------------------------------------------------------------
+   04. NAVIGATION
+   ---------------------------------------------------------------------------- */
+/* L'indicateur magnétique : on mesure la position réelle du lien, on ne
+   l'estime pas. Il suit le lien actif, et le survol le déplace avant de revenir. */
+function placerEncre(cible) {
+  const encre = $('#nav-ink');
+  const nav = $('#nav');
+  if (!encre || !nav) return;
+  const lien = cible || $('.nav__link.is-active') || $('.nav__link');
+  if (!lien) return;
+  const nr = nav.getBoundingClientRect();
+  const cr = lien.getBoundingClientRect();
+  encre.style.width = Math.round(cr.width) + 'px';
+  encre.style.transform = 'translateX(' + Math.round(cr.left - nr.left) + 'px)';
+  encre.style.opacity = '1';
+}
+
+/* Compteur de section : « 03 / 05 ». Il ne dit rien de plus que la position
+   dans la page, mais il donne au panneau son air d'instrument de mesure. */
+function majCompteurNav(index, total) {
+  const el = $('#nav-count');
+  if (!el || index < 0) return;
+  el.innerHTML = '<b>' + String(index + 1).padStart(2, '0') + '</b> / ' + String(total).padStart(2, '0');
+}
+
+function initNav() {
+  const toggle = $('#nav-toggle');
+  const nav = $('#nav');
+  const liens = $$('.nav__link');
+
+  if (toggle && nav) {
+    const desktop = matchMedia('(min-width: 1120px)');
+    const afficher = (ouvert) => {
+      nav.classList.toggle('is-open', ouvert && !desktop.matches);
+      toggle.setAttribute('aria-expanded', String(ouvert && !desktop.matches));
+      nav.inert = !desktop.matches && !ouvert;
+      majLibellesOutils();
+    };
+    afficher(false);
+    toggle.addEventListener('click', () => afficher(!nav.classList.contains('is-open')));
+    liens.forEach((lien) => lien.addEventListener('click', () => {
+      afficher(false);
+      // Après fermeture, placer le focus sur la section choisie (pas dans le menu masqué).
+      if (!desktop.matches) {
+        const section = $(lien.getAttribute('href'));
+        if (section) { section.tabIndex = -1; section.focus({ preventScroll: true }); }
+      }
+    }));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+        afficher(false); toggle.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target)) afficher(false);
+    });
+    desktop.addEventListener('change', () => afficher(false));
+  }
+
+  // Aperçu au survol : l'indicateur glisse vers le lien visé, puis revient.
+  const liste = $('.nav__list');
+  liens.forEach((lien) => {
+    lien.addEventListener('mouseenter', () => placerEncre(lien));
+  });
+  if (liste) liste.addEventListener('mouseleave', () => placerEncre());
+
+  // Le panneau se contracte dès qu'on quitte le haut de la page.
+  const barre = $('#topbar');
+  let compact = false;
+  const majCompact = () => {
+    const doit = window.scrollY > 72;
+    if (doit === compact) return;
+    compact = doit;
+    if (barre) barre.classList.toggle('is-compact', doit);
+  };
+  window.addEventListener('scroll', majCompact, { passive: true });
+  majCompact();
+
+  window.addEventListener('resize', () => placerEncre());
+
+  // Lien actif pendant le défilement
+  const sections = $$('main section[id]');
+  if (!('IntersectionObserver' in window) || sections.length === 0) return;
+
+  const observateur = new IntersectionObserver((entrees) => {
+    entrees.forEach((entree) => {
+      if (!entree.isIntersecting) return;
+      const id = entree.target.id;
+      liens.forEach((lien) => {
+        const actif = lien.getAttribute('href') === '#' + id;
+        lien.classList.toggle('is-active', actif);
+        if (actif) lien.setAttribute('aria-current', 'location');
+        else lien.removeAttribute('aria-current');
+      });
+      placerEncre();
+      majCompteurNav(sections.indexOf(entree.target), sections.length);
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach((s) => observateur.observe(s));
+}
+
+/* ----------------------------------------------------------------------------
+   05. BARRE DE PROGRESSION
+   ---------------------------------------------------------------------------- */
+function initProgress() {
+  const barre = $('#progress');
+  if (!barre) return;
+
+  const maj = () => {
+    const hauteur = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = hauteur > 0 ? (window.scrollY / hauteur) * 100 : 0;
+    barre.style.width = Math.min(100, Math.max(0, ratio)) + '%';
+    const retour = $('#back-top');
+    if (retour) retour.classList.toggle('is-visible', window.scrollY > 480);
+  };
+
+  window.addEventListener('scroll', maj, { passive: true });
+  window.addEventListener('resize', maj);
+  maj();
+}
+
+/* ----------------------------------------------------------------------------
+   06. COMPÉTENCES
+   Les domaines viennent de COMPETENCES_DATA (js/competences-data.js), comme les
+   projets viennent de PROJETS_DATA. Une seule source, deux langues.
+   ---------------------------------------------------------------------------- */
+
+/** Libellé d'un niveau (1 à 4) dans la langue courante. */
+function niveauLabel(n) {
+  const lvl = NIVEAUX.find((x) => x.n === n);
+  if (!lvl) return '';
+  return state.lang === 'en' ? lvl.en : lvl.fr;
+}
+
+/** Libellé d'un contexte d'usage : cours, travail ou projet personnel. */
+function contexteLabel(id) {
+  const ctx = CONTEXTES.find((x) => x.id === id);
+  if (!ctx) return '';
+  return state.lang === 'en' ? ctx.en : ctx.fr;
+}
+
+/** Jauge de niveau : quatre segments, pleins jusqu'au niveau atteint.
+ *  Ce n'est pas un pourcentage : c'est une échelle de quatre crans. */
+function jauge(niveau) {
+  let html = '<span class="meter" aria-hidden="true">';
+  for (let i = 1; i <= 4; i += 1) html += '<i' + (i <= niveau ? ' class="on"' : '') + '></i>';
+  return html + '</span>';
+}
+
+function rendreCompetences() {
+  const conteneur = $('#competences-list');
+  if (!conteneur) return;
+
+  const legende = '<p class="skills__legend">' +
+    '<span class="skills__legend-lbl">' + esc(t('legend_ctx')) + '</span>' +
+    CONTEXTES.map((c) => '<span class="ctx' + (c.id === 'travail' ? ' ctx--travail' : '') + '">' +
+      esc(state.lang === 'en' ? c.en : c.fr) + '</span>').join('') +
+    '</p>';
+
+  conteneur.innerHTML = legende + COMPETENCES_DATA.map((domaine, i) => {
+    const titre = state.lang === 'en' ? domaine.en : domaine.fr;
+    const desc = state.lang === 'en' ? domaine.desc_en : domaine.desc_fr;
+
+    const items = domaine.items.map((item) => {
+      const nom = state.lang === 'en' ? item.en : item.fr;
+      const classe = 'ctx' + (item.ctx === 'travail' ? ' ctx--travail' : '');
+      return '<li class="skill">' +
+        '<span class="skill__name">' + esc(nom) + '</span>' +
+        '<span class="skill__right">' +
+          '<span class="' + classe + '">' + esc(contexteLabel(item.ctx)) + '</span>' +
+          jauge(item.niveau) +
+        '</span>' +
+      '</li>';
+    }).join('');
+
+    return '<article class="pole">' +
+      '<header class="pole__head">' +
+        '<span class="pole__n" aria-hidden="true">P.0' + (i + 1) + '</span>' +
+        '<h3 class="pole__title">' + esc(titre) + '</h3>' +
+      '</header>' +
+      '<div class="pole__side">' +
+        '<span class="pole__lvl">' + jauge(domaine.niveau) +
+          '<span class="pole__lvl-txt">' + esc(niveauLabel(domaine.niveau)) + '</span></span>' +
+        '<p class="pole__desc">' + esc(desc) + '</p>' +
+      '</div>' +
+      '<ul class="pole__items">' + items + '</ul>' +
+    '</article>';
+  }).join('');
+}
+
+/* ----------------------------------------------------------------------------
+   07. PROJETS
+   ---------------------------------------------------------------------------- */
+function projetsVisibles() {
+  const q = state.query.trim().toLowerCase();
+
+  return PROJETS_DATA.filter((p) => {
+    if (state.cat !== 'all' && p.cat !== state.cat) return false;
+    if (!q) return true;
+    const texte = [
+      state.lang === 'en' ? p.titre_en : p.titre_fr,
+      state.lang === 'en' ? p.desc_en : p.desc_fr,
+      p.tech.join(' ')
+    ].join(' ').toLowerCase();
+    return texte.indexOf(q) !== -1;
+  });
+}
+
+function libelleCategorie(id) {
+  const cat = CATEGORIES.find((c) => c.id === id);
+  if (!cat) return '';
+  return state.lang === 'en' ? cat.en : cat.fr;
+}
+
+function rendreOnglets() {
+  const conteneur = $('#project-tabs');
+  if (!conteneur) return;
+  const actifAvant = document.activeElement;
+  const catFocus = actifAvant && actifAvant.classList.contains('tab')
+    ? actifAvant.getAttribute('data-cat') : null;
+
+  const presentes = new Set(PROJETS_DATA.map((p) => p.cat));
+  const utiles = CATEGORIES.filter((c) => c.id === 'all' || presentes.has(c.id));
+
+  conteneur.innerHTML = utiles.map((cat) => {
+    const total = cat.id === 'all'
+      ? PROJETS_DATA.length
+      : PROJETS_DATA.filter((p) => p.cat === cat.id).length;
+
+    const actif = state.cat === cat.id ? ' is-active' : '';
+    const label = state.lang === 'en' ? cat.en : cat.fr;
+
+    return '<button type="button" class="tab' + actif + '" aria-pressed="' + (state.cat === cat.id) + '" data-cat="' + cat.id + '">' +
+      '<span>' + esc(label) + '</span>' +
+      '<span class="tab__n">' + total + '</span>' +
+      '</button>';
+  }).join('');
+
+  $$('.tab', conteneur).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cat = btn.getAttribute('data-cat');
+      rendreOnglets();
+      rendreProjets();
+    });
+  });
+}
+
+function rendreProjets() {
+  const liste = $('#projects-list');
+  const vide = $('#no-results');
+  if (!liste) return;
+
+  const projets = projetsVisibles();
+
+  liste.innerHTML = projets.map((p, i) => {
+    const titre = state.lang === 'en' ? p.titre_en : p.titre_fr;
+    const desc = state.lang === 'en' ? p.desc_en : p.desc_fr;
+    const num = String(i + 1).padStart(2, '0');
+
+    const tags = p.tech
+      .map((tech) => '<span class="tag">' + esc(tech) + '</span>')
+      .join('');
+
+    return '' +
+      '<article class="proj" data-id="' + esc(p.id) + '">' +
+        '<h3 class="proj__h">' +
+          '<button type="button" class="proj__head" aria-expanded="false" aria-controls="panel-' + esc(p.id) + '">' +
+            '<span class="proj__n">' + num + '</span>' +
+            '<span class="proj__title">' + esc(titre) + '</span>' +
+            '<span class="proj__cat">' + esc(libelleCategorie(p.cat)) + '</span>' +
+            '<span class="proj__year">' + esc(p.annee || '') + '</span>' +
+            '<span class="proj__chev" aria-hidden="true"></span>' +
+          '</button>' +
+        '</h3>' +
+        '<p class="proj__line">' + esc(desc) + '</p>' +
+        '<div class="proj__panel" id="panel-' + esc(p.id) + '">' +
+          '<p class="proj__status">' + esc(state.lang === 'en' ? p.statut_en : p.statut_fr) + '</p>' +
+          '<div class="proj__meta">' + tags + '</div>' +
+        '</div>' +
+        '<div class="proj__actions">' + actionsProjet(p) + '</div>' +
+      '</article>';
+  }).join('');
+
+  // Accordéon : chaque ligne s'ouvre indépendamment
+  $$('.proj__head', liste).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const carte = btn.closest('.proj');
+      const ouvert = carte.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(ouvert));
+    });
+  });
+
+  // Boutons qui ouvrent une modale
+  $$('[data-action="details"]', liste).forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const projet = PROJETS_DATA.find((p) => p.id === btn.getAttribute('data-id'));
+      if (projet) ouvrirDetails(projet);
+    });
+  });
+
+  $$('[data-action="benchmark"]', liste).forEach((btn) => {
+    btn.addEventListener('click', () => ouvrirModale('hud-modal'));
+  });
+
+  if (vide) vide.classList.toggle('hidden', projets.length > 0);
+  const compteur = $('#results-count');
+  if (compteur) compteur.textContent = t('results_count')
+    .replace('{n}', projets.length).replace('{total}', PROJETS_DATA.length);
+}
+
+/** Vignettes décoratives, pas de captures prétendument prises des jeux. */
+function visuelDemo(id) {
+  if (id === 'calculatrice') {
+    return '<div class="mini-calc"><span class="mini-calc__screen">24 × 3</span><div class="mini-calc__keys">' +
+      '<i></i>'.repeat(12) + '</div></div>';
+  }
+  if (id === 'snake') {
+    return '<div class="mini-snake"><span class="mini-snake__body"></span><span class="mini-snake__food"></span></div>';
+  }
+  const moitie = '<span class="mini-domino__half">' + '<i></i>'.repeat(4) + '</span>';
+  return '<div class="mini-dominos">' + ('<div class="mini-domino">' + moitie + moitie + '</div>').repeat(2) + '</div>';
+}
+
+function rendreLabo() {
+  const liste = $('#featured-projects');
+  if (!liste) return;
+  const demos = ['calculatrice', 'snake', 'dominos'].map((id) => PROJETS_DATA.find((p) => p.id === id)).filter(Boolean);
+  liste.innerHTML = demos.map((p, index) => {
+    const titre = state.lang === 'en' ? p.titre_en : p.titre_fr;
+    return '<article class="lab-card">' +
+      '<div class="lab-card__visual" aria-hidden="true"><span class="lab-card__number">EXP. 0' + (index + 1) + '</span>' + visuelDemo(p.id) + '</div>' +
+      '<div class="lab-card__body"><h4 class="lab-card__title">' + esc(titre) + '</h4>' +
+      '<p class="lab-card__desc">' + esc(t('lab_' + p.id)) + '</p>' +
+      '<a class="lab-card__link" href="' + esc(p.demo) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t('p_demo') + ' : ' + titre + ' — ' + t('new_tab')) + '">' +
+      '<span>' + esc(t('p_demo')) + '</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></article>';
+  }).join('');
+  const projets = $('#fact-projects');
+  const jouables = $('#fact-demos');
+  const domaines = $('#fact-domains');
+  // data-count reste synchronisé : le compteur animé vise la bonne valeur.
+  if (projets) { projets.textContent = PROJETS_DATA.length; projets.setAttribute('data-count', PROJETS_DATA.length); }
+  if (jouables) { const n = PROJETS_DATA.filter((p) => p.demo).length; jouables.textContent = n; jouables.setAttribute('data-count', n); }
+  if (domaines) { const n = COMPETENCES_DATA.length; domaines.textContent = n; domaines.setAttribute('data-count', n); }
+}
+
+function actionsProjet(p) {
+  const source = p.github
+    ? '<a class="btn btn--ghost btn--sm" href="' + esc(p.github) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span>' + esc(t('p_source')) + '</span>' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>' +
+      '</a>'
+    : '<span class="tag">' + esc(t('p_soon')) + '</span>';
+
+  let principal = '';
+
+  if (p.action === 'benchmark') {
+    principal = '<button type="button" class="btn btn--solid btn--sm" data-action="benchmark">' +
+      '<span>' + esc(t('p_run')) + '</span></button>';
+  } else if (p.action === 'details') {
+    principal = '<button type="button" class="btn btn--solid btn--sm" data-action="details" data-id="' + esc(p.id) + '">' +
+      '<span>' + esc(t('p_details')) + '</span></button>';
+  } else if (p.demo) {
+    principal = '<a class="btn btn--solid btn--sm" href="' + esc(p.demo) + '" target="_blank" rel="noopener">' +
+      '<span>' + esc(t('p_demo')) + '</span>' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+      '</a>';
+  } else if (p.lien) {
+    const label = state.lang === 'en' ? (p.lienLabel_en || 'View') : (p.lienLabel_fr || 'Voir');
+    principal = '<a class="btn btn--solid btn--sm" href="' + esc(p.lien) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span>' + esc(label) + '</span></a>';
+  }
+
+  return principal + source;
+}
 
 function initProjets() {
-  const projectsGrid = document.getElementById('projects-grid');
-  const filterButtons = document.querySelectorAll('.filter-btn');
-  const searchInput = document.getElementById('project-search');
-  const noResultsBox = document.getElementById('no-results');
-  const resetFiltersBtn = document.getElementById('reset-filters');
+  rendreOnglets();
+  rendreProjets();
 
-  if (!projectsGrid || typeof PROJETS_DATA === 'undefined') return;
-
-  let currentCategory = 'all';
-  let currentSearchQuery = '';
-
-  mettreAJourCompteurs();
-  filtrerEtAfficherProjets();
-
-  rechargerProjetsParLangue = filtrerEtAfficherProjets;
-
-  filterButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      playSfxClick(720);
-      filterButtons.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-      currentCategory = btn.getAttribute('data-filter') || 'all';
-      filtrerEtAfficherProjets();
-    });
-  });
-
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      currentSearchQuery = e.target.value.trim().toLowerCase();
-      filtrerEtAfficherProjets();
+  const recherche = $('#project-search');
+  if (recherche) {
+    recherche.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      rendreProjets();
     });
   }
 
-  if (resetFiltersBtn) {
-    resetFiltersBtn.addEventListener('click', () => {
-      currentCategory = 'all';
-      currentSearchQuery = '';
-      if (searchInput) searchInput.value = '';
-      filterButtons.forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
-      });
-      filtrerEtAfficherProjets();
+  const reset = $('#reset-filters');
+  if (reset) {
+    reset.addEventListener('click', () => {
+      state.cat = 'all';
+      state.query = '';
+      if (recherche) recherche.value = '';
+      rendreOnglets();
+      rendreProjets();
     });
-  }
-
-  function filtrerEtAfficherProjets() {
-    const projetsFiltres = PROJETS_DATA.filter(projet => {
-      const matchCat = (currentCategory === 'all') || (projet.categorie === currentCategory);
-      const titre = currentLang === 'en' ? projet.titre_en : projet.titre_fr;
-      const desc = currentLang === 'en' ? projet.description_en : projet.description_fr;
-      const texteComplet = `${titre} ${desc} ${projet.technologies.join(' ')}`.toLowerCase();
-      const matchSearch = (currentSearchQuery === '') || texteComplet.includes(currentSearchQuery);
-
-      return matchCat && matchSearch;
-    });
-
-    genererCartesProjets(projetsFiltres);
-
-    if (noResultsBox) {
-      noResultsBox.classList.toggle('hidden', projetsFiltres.length > 0);
-    }
-  }
-
-  function genererCartesProjets(liste) {
-    projectsGrid.innerHTML = '';
-
-    liste.forEach((projet) => {
-      const article = document.createElement('article');
-      article.className = 'project-card';
-
-      let statusPill = projet.annee || '2026';
-      if (projet.lienDemo) {
-        statusPill = currentLang === 'en' ? 'Live Demo' : 'Démo en direct';
-      } else if (projet.estOutilInteractif) {
-        statusPill = currentLang === 'en' ? 'Interactive Tool' : 'Outil interactif';
-      } else if (projet.statut_en && currentLang === 'en') {
-        statusPill = projet.statut_en;
-      } else if (projet.statut_fr && currentLang === 'fr') {
-        statusPill = projet.statut_fr;
-      }
-
-      const titre = currentLang === 'en' ? projet.titre_en : projet.titre_fr;
-      const desc = currentLang === 'en' ? projet.description_en : projet.description_fr;
-      const catNom = currentLang === 'en' ? projet.nomCategorie_en : projet.nomCategorie_fr;
-      const btnCodeText = currentLang === 'en' ? 'Source code' : 'Code source';
-      const privateText = currentLang === 'en' ? 'Internal repository' : 'Dépôt interne';
-
-      const tagsHtml = projet.technologies
-        .map(tech => `<span class="project-tech-tag">${echapperHTML(tech)}</span>`)
-        .join('');
-
-      let lienHtml = '';
-      const ghLink = (projet.lienGithub && projet.lienGithub !== '#')
-        ? `<a href="${projet.lienGithub}" target="_blank" rel="noopener noreferrer" class="project-link">
-             <span>${btnCodeText} &rarr;</span>
-           </a>`
-        : `<span class="project-link" style="opacity: 0.5;">${privateText}</span>`;
-
-      if (projet.estOutilInteractif) {
-        lienHtml = `
-          <div class="project-links-row" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; width:100%;">
-            <button type="button" class="btn btn-primary btn-sm btn-launch-diag-modal">
-              <span>${currentLang === 'en' ? 'Run Diagnostics' : 'Lancer le diagnostic'} &rarr;</span>
-            </button>
-            ${ghLink}
-          </div>`;
-      } else if (projet.hasDetailsModal) {
-        lienHtml = `
-          <div class="project-links-row" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; width:100%;">
-            <button type="button" class="btn btn-primary btn-sm btn-project-details" data-project-id="${echapperHTML(projet.id)}">
-              <span>${currentLang === 'en' ? 'Details' : 'Détails'}</span>
-            </button>
-            ${ghLink}
-          </div>`;
-      } else if (projet.lienDemo) {
-        lienHtml = `
-          <div class="project-links-row" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; width:100%;">
-            <a href="${projet.lienDemo}" target="_blank" class="btn btn-primary btn-sm">
-              <span>${currentLang === 'en' ? 'Test Live Demo' : 'Tester en direct'} &rarr;</span>
-            </a>
-            ${ghLink}
-          </div>`;
-      } else {
-        lienHtml = ghLink;
-      }
-
-      article.innerHTML = `
-        <div class="project-top">
-          <span class="project-badge">${echapperHTML(catNom)}</span>
-          <span class="project-status-pill">${echapperHTML(statusPill)}</span>
-        </div>
-        <h3 class="project-title">${echapperHTML(titre)}</h3>
-        <p class="project-desc">${echapperHTML(desc)}</p>
-        <div class="project-tech-list">${tagsHtml}</div>
-        <div class="project-footer">${lienHtml}</div>
-      `;
-
-      projectsGrid.appendChild(article);
-    });
-  }
-
-  function mettreAJourCompteurs() {
-    const elAll = document.getElementById('count-all');
-    const elWeb = document.getElementById('count-web');
-    const elLogiciel = document.getElementById('count-logiciel');
-    const elGamedev = document.getElementById('count-gamedev');
-
-    if (elAll) elAll.textContent = PROJETS_DATA.length;
-    if (elWeb) elWeb.textContent = PROJETS_DATA.filter(p => p.categorie === 'web').length;
-    if (elLogiciel) elLogiciel.textContent = PROJETS_DATA.filter(p => p.categorie === 'logiciel').length;
-    if (elGamedev) elGamedev.textContent = PROJETS_DATA.filter(p => p.categorie === 'gamedev').length;
   }
 }
 
 /* ----------------------------------------------------------------------------
-   6. FORMULAIRE DE CONTACT & VALIDATION DOM (UA3)
+   08. FORMULAIRE DE CONTACT
+   Le site est statique : il n'y a pas de serveur pour poster un message. L'envoi
+   passe donc par Web3Forms (clé dans js/contact-config.js), qui reçoit le POST
+   et réexpédie le contenu à l'adresse du portfolio.
+
+   Trois issues, toutes explicites :
+     - envoyé            → confirmation nominative, formulaire vidé
+     - service en échec  → le texte est conservé, lien courriel déjà rempli
+     - clé absente       → même repli, avec un message qui ne ment pas
    ---------------------------------------------------------------------------- */
-function initContactForm() {
-  const form = document.getElementById('contact-form');
+function initFormulaire() {
+  const form = $('#contact-form');
   if (!form) return;
 
-  const nomInput = document.getElementById('nom');
-  const emailInput = document.getElementById('email');
-  const messageInput = document.getElementById('message');
-  const charCount = document.getElementById('char-count');
-  const feedbackBox = document.getElementById('form-feedback');
+  const nom = $('#nom');
+  const email = $('#email');
+  const sujet = $('#sujet');
+  const message = $('#message');
+  const piege = $('#site-web');
+  const retour = $('#form-feedback');
+  const bouton = $('#submit-btn');
+  const libelle = $('#submit-label');
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // La configuration vit dans un fichier séparé. Si elle manque, le formulaire
+  // continue de fonctionner en mode « courriel pré-rempli » plutôt que de
+  // planter sur une référence indéfinie.
+  const conf = (typeof CONTACT_CONFIG !== 'undefined') ? CONTACT_CONFIG : {};
+  const CLE = (conf.accessKey || '').trim();
+  const ENDPOINT = conf.endpoint || 'https://api.web3forms.com/submit';
+  const DEST = conf.destinataire || 'ademsouagui13@gmail.com';
+  const DELAI = conf.delai || 18000;
+  const MAX = conf.limites || { nom: 80, email: 120, sujet: 120, message: 2000 };
+
+  const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+  let envoiEnCours = false;
 
   restaurerBrouillon();
 
-  nomInput.addEventListener('input', () => { validerNom(); sauvegarderBrouillon(); });
-  emailInput.addEventListener('input', () => { validerEmail(); sauvegarderBrouillon(); });
-  messageInput.addEventListener('input', () => {
+  nom.addEventListener('input', () => { validerNom(); brouillon(); });
+  email.addEventListener('input', () => { validerEmail(); brouillon(); });
+  sujet.addEventListener('input', brouillon);
+  message.addEventListener('input', () => {
     validerMessage();
-    sauvegarderBrouillon();
-    mettreAJourCompteurCaracteres();
+    brouillon();
+    majCompteur();
   });
 
-  function mettreAJourCompteurCaracteres() {
-    if (!charCount || !messageInput) return;
-    const len = messageInput.value.length;
-    const minText = currentLang === 'en' ? 'chars min.' : 'caractères min.';
-    charCount.textContent = `${len} / 10 ${minText}`;
-    charCount.style.color = len >= 10 ? 'var(--accent)' : 'var(--text-muted)';
-  }
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    const isNomValide = validerNom();
-    const isEmailValide = validerEmail();
-    const isMessageValide = validerMessage();
-
-    if (isNomValide && isEmailValide && isMessageValide) {
-      const nom = nomInput.value.trim();
-      const email = emailInput.value.trim();
-      const sujet = document.getElementById('sujet') ? document.getElementById('sujet').value.trim() : '';
-      const message = messageInput.value.trim();
-
-      // Envoi asynchrone sécurisé vers FormSubmit (activé pour ademsouagui13@gmail.com)
-      try {
-        fetch('https://formsubmit.co/ajax/ademsouagui13@gmail.com', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            name: nom,
-            email: email,
-            _subject: sujet || 'Nouveau message reçu depuis le Portfolio Web',
-            message: message
-          })
-        }).catch(() => {
-          // Fallback silencieux en cas de blocage réseau ou test hors ligne
-        });
-      } catch (err) {
-        // Fallback silencieux
-      }
-
-      const msgSucces = currentLang === 'en'
-        ? `Thank you <strong>${echapperHTML(nom)}</strong>! Your transmission was received and dispatched. Adem will review your message and reply to <em>${echapperHTML(email)}</em>.`
-        : `Merci <strong>${echapperHTML(nom)}</strong> ! Votre transmission a été enregistrée avec succès. Adem vous répondra directement à l'adresse <em>${echapperHTML(email)}</em>.`;
-
-      afficherFeedback(msgSucces, 'success');
-
-      form.reset();
-      localStorage.removeItem('adem-contact-draft');
-      mettreAJourCompteurCaracteres();
-
-      nomInput.classList.remove('is-valid');
-      emailInput.classList.remove('is-valid');
-      messageInput.classList.remove('is-valid');
-    } else {
-      afficherFeedback(I18N_TRANSLATIONS[currentLang]['form_err_general'], 'error');
-    }
-  });
-
-  function validerNom() {
-    const val = nomInput.value.trim();
-    const errorEl = document.getElementById('nom-error');
-    if (val.length < 2) {
-      marquerInvalide(nomInput, errorEl, I18N_TRANSLATIONS[currentLang]['form_err_name']);
+  function marquer(champ, idErreur, messageErreur) {
+    const el = $('#' + idErreur);
+    if (messageErreur) {
+      champ.classList.add('is-invalid');
+      champ.classList.remove('is-valid');
+      champ.setAttribute('aria-invalid', 'true');
+      if (el) el.textContent = messageErreur;
       return false;
     }
-    marquerValide(nomInput, errorEl);
+    champ.classList.remove('is-invalid');
+    champ.classList.add('is-valid');
+    champ.removeAttribute('aria-invalid');
+    if (el) el.textContent = '';
     return true;
+  }
+
+  function validerNom() {
+    const v = nom.value.trim();
+    if (v.length < 2) return marquer(nom, 'nom-error', t('form_err_name'));
+    if (v.length > MAX.nom) return marquer(nom, 'nom-error', t('form_err_long'));
+    return marquer(nom, 'nom-error', '');
   }
 
   function validerEmail() {
-    const val = emailInput.value.trim();
-    const errorEl = document.getElementById('email-error');
-    if (!emailRegex.test(val)) {
-      marquerInvalide(emailInput, errorEl, I18N_TRANSLATIONS[currentLang]['form_err_email']);
-      return false;
-    }
-    marquerValide(emailInput, errorEl);
-    return true;
+    const v = email.value.trim();
+    if (!RE_EMAIL.test(v)) return marquer(email, 'email-error', t('form_err_email'));
+    if (v.length > MAX.email) return marquer(email, 'email-error', t('form_err_long'));
+    return marquer(email, 'email-error', '');
   }
 
   function validerMessage() {
-    const val = messageInput.value.trim();
-    const errorEl = document.getElementById('message-error');
-    if (val.length < 10) {
-      marquerInvalide(messageInput, errorEl, I18N_TRANSLATIONS[currentLang]['form_err_message']);
-      return false;
-    }
-    marquerValide(messageInput, errorEl);
-    return true;
+    const v = message.value.trim();
+    if (v.length < 10) return marquer(message, 'message-error', t('form_err_message'));
+    if (v.length > MAX.message) return marquer(message, 'message-error', t('form_err_long'));
+    return marquer(message, 'message-error', '');
   }
 
-  function marquerInvalide(input, errorEl, msg) {
-    input.classList.add('is-invalid');
-    input.classList.remove('is-valid');
-    if (errorEl) errorEl.textContent = msg;
+  function afficherRetour(html, type) {
+    if (!retour) return;
+    retour.innerHTML = html;
+    retour.className = 'feedback is-on' + (type === 'error' ? ' is-error' : '');
   }
 
-  function marquerValide(input, errorEl) {
-    input.classList.remove('is-invalid');
-    input.classList.add('is-valid');
-    if (errorEl) errorEl.textContent = '';
-  }
-
-  function afficherFeedback(msg, type) {
-    if (!feedbackBox) return;
-    feedbackBox.innerHTML = msg;
-    feedbackBox.className = `form-feedback show-${type}`;
-    feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function sauvegarderBrouillon() {
-    localStorage.setItem('adem-contact-draft', JSON.stringify({
-      nom: nomInput.value, email: emailInput.value, message: messageInput.value
-    }));
+  function brouillon() {
+    try {
+      storage.setItem(KEY_DRAFT, JSON.stringify({
+        nom: nom.value, email: email.value, sujet: sujet.value, message: message.value
+      }));
+    } catch (e) { /* stockage indisponible : le brouillon est un confort */ }
   }
 
   function restaurerBrouillon() {
     try {
-      const saved = JSON.parse(localStorage.getItem('adem-contact-draft'));
-      if (saved) {
-        if (saved.nom) nomInput.value = saved.nom;
-        if (saved.email) emailInput.value = saved.email;
-        if (saved.message) messageInput.value = saved.message;
-        mettreAJourCompteurCaracteres();
-      }
-    } catch(e) {}
-  }
-}
-
-/* ----------------------------------------------------------------------------
-   7. INSPECTEUR MATÉRIEL & BENCHMARK LIVE + MODAL DÉTAILS PROJET
-   ---------------------------------------------------------------------------- */
-function initBenchmarkModal() {
-  const modal = document.getElementById('hud-modal');
-  const backdrop = document.getElementById('hud-backdrop');
-  const closeBtn = document.getElementById('hud-close-btn');
-  const bottomCloseBtn = document.getElementById('hud-bottom-close-btn');
-
-  const startScanBtn = document.getElementById('btn-start-full-scan');
-  const scanBtnText = document.getElementById('scan-btn-text');
-  const progressBar = document.getElementById('scan-progress-bar');
-  const statusText = document.getElementById('scan-status-text');
-
-  const gaugeCircle = document.getElementById('gauge-circle');
-  const gaugePercentage = document.getElementById('gauge-percentage');
-  const fpsCanvas = document.getElementById('fps-canvas-preview');
-
-  const cardGpu = document.getElementById('card-gpu');
-  const cardCpu = document.getElementById('card-cpu');
-  const cardDom = document.getElementById('card-dom');
-  const cardSec = document.getElementById('card-security');
-
-  const resGpu = document.getElementById('res-gpu');
-  const metaGpu = document.getElementById('meta-gpu');
-  const resCpu = document.getElementById('res-cpu');
-  const metaCpu = document.getElementById('meta-cpu');
-  const resDom = document.getElementById('res-dom');
-  const metaDom = document.getElementById('meta-dom');
-  const resSec = document.getElementById('res-security');
-  const metaSec = document.getElementById('meta-security');
-
-  if (!modal) return;
-
-  let fpsRafId = null;
-
-  function ouvrirModal() {
-    modal.classList.add('open');
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
+      const brut = storage.getItem(KEY_DRAFT);
+      if (!brut) return;
+      const d = JSON.parse(brut);
+      if (d.nom) nom.value = d.nom;
+      if (d.email) email.value = d.email;
+      if (d.sujet) sujet.value = d.sujet;
+      if (d.message) message.value = d.message;
+      majCompteur();
+    } catch (e) { /* brouillon illisible : on ignore */ }
   }
 
-  function fermerModal() {
-    if (fpsRafId) {
-      cancelAnimationFrame(fpsRafId);
-      fpsRafId = null;
-    }
-    modal.classList.remove('open');
-    modal.classList.add('hidden');
-    modal.style.display = 'none';
-    document.body.style.overflow = '';
+  /** Verrouille l'interface pendant l'aller-retour réseau. */
+  function occuper(actif) {
+    envoiEnCours = actif;
+    form.setAttribute('aria-busy', actif ? 'true' : 'false');
+    if (bouton) bouton.disabled = actif;
+    if (libelle) libelle.textContent = actif ? t('form_sending') : t('form_send');
+    form.classList.toggle('is-busy', actif);
   }
 
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.btn-launch-diag-modal')) {
-      ouvrirModal();
-    }
-  });
-
-  if (closeBtn) closeBtn.addEventListener('click', fermerModal);
-  if (bottomCloseBtn) bottomCloseBtn.addEventListener('click', fermerModal);
-  if (backdrop) backdrop.addEventListener('click', fermerModal);
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) {
-      fermerModal();
-    }
-  });
-
-  function runCpuStressTest() {
-    const t0 = performance.now();
-    let primes = 0;
-    for (let n = 2; n < 35000; n++) {
-      let isPrime = true;
-      const limit = Math.sqrt(n);
-      for (let d = 2; d <= limit; d++) {
-        if (n % d === 0) {
-          isPrime = false;
-          break;
-        }
-      }
-      if (isPrime) primes++;
-    }
-    const elapsed = Math.max(1, performance.now() - t0);
-    return { primes, elapsedMs: Math.round(elapsed * 10) / 10 };
+  /** Construit le lien de secours : un courriel déjà écrit, jamais une page vide. */
+  function lienSecours(d) {
+    const corps =
+      'Nom : ' + d.nom + '\n' +
+      'Courriel : ' + d.email + '\n' +
+      'Sujet : ' + (d.sujet || '—') + '\n\n' +
+      d.message;
+    return 'mailto:' + DEST +
+      '?subject=' + encodeURIComponent(d.sujet || 'Message depuis le portfolio') +
+      '&body=' + encodeURIComponent(corps);
   }
 
-  if (startScanBtn) {
-    startScanBtn.addEventListener('click', () => {
-      startScanBtn.disabled = true;
-      const isEn = currentLang === 'en';
-      scanBtnText.textContent = isEn ? 'Running Live Probes...' : 'Analyse en cours...';
-      progressBar.style.width = '15%';
-      statusText.textContent = isEn ? 'Inspecting WebGL GPU & Display Matrix...' : 'Détection GPU WebGL et résolution d\'affichage...';
+  /** POST vers Web3Forms. Renvoie { ok } ou { ok:false, raison }. */
+  async function poster(d) {
+    const controleur = new AbortController();
+    const minuteur = setTimeout(() => controleur.abort(), DELAI);
 
-      if (gaugeCircle) gaugeCircle.style.strokeDashoffset = '264';
-      if (gaugePercentage) gaugePercentage.textContent = '...';
-
-      // Étape 1 : GPU & Affichage réel
-      setTimeout(() => {
-        let gpuName = isEn ? 'Standard Hardware Accelerator' : 'Accélérateur Matériel Standard';
-        let hasWebGL = false;
-        try {
-          const testCanvas = document.createElement('canvas');
-          const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
-          if (gl) {
-            hasWebGL = true;
-            const ext = gl.getExtension('WEBGL_debug_renderer_info');
-            if (ext) {
-              const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
-              if (renderer) gpuName = renderer.replace(/angle \(/i, '').replace(/\)/g, '');
-            }
-          }
-        } catch (e) {}
-
-        const dpr = window.devicePixelRatio || 1;
-        const screenInfo = `${window.screen.width}x${window.screen.height} • DPR ${dpr.toFixed(1)}x`;
-        if (cardGpu && resGpu) {
-          cardGpu.classList.add('verified');
-          resGpu.textContent = gpuName.length > 36 ? gpuName.substring(0, 36) + '...' : gpuName;
-          if (metaGpu) metaGpu.textContent = `${isEn ? 'Screen' : 'Écran'}: ${screenInfo}`;
-        }
-
-        // Étape 2 : Stress Test CPU réel
-        progressBar.style.width = '45%';
-        statusText.textContent = isEn ? 'Executing CPU Prime-Sieve Benchmark...' : 'Exécution du stress test mathématique CPU...';
-
-        setTimeout(() => {
-          const cpuBench = runCpuStressTest();
-          const cores = navigator.hardwareConcurrency || 4;
-          const ramStr = navigator.deviceMemory ? `${navigator.deviceMemory} GB RAM` : (isEn ? 'Browser managed RAM' : 'RAM gérée navigateur');
-          if (cardCpu && resCpu) {
-            cardCpu.classList.add('verified');
-            resCpu.textContent = isEn
-              ? `${cores} Logical Cores (${cpuBench.elapsedMs} ms)`
-              : `${cores} Cœurs logiques (${cpuBench.elapsedMs} ms)`;
-            if (metaCpu) {
-              metaCpu.textContent = `${ramStr} • ${cpuBench.primes} ${isEn ? 'primes computed' : 'nombres premiers calculés'}`;
-            }
-          }
-
-          // Étape 3 : Mesure réelle FPS via requestAnimationFrame sur 1100ms
-          progressBar.style.width = '72%';
-          statusText.textContent = isEn ? 'Measuring Real-Time Canvas FPS (1.1s)...' : 'Mesure réelle de fluidité FPS sur Canvas (1.1s)...';
-
-          const ctx = fpsCanvas ? fpsCanvas.getContext('2d') : null;
-          const samples = [];
-          const startTime = performance.now();
-          let lastTime = startTime;
-
-          function stepFps(now) {
-            const dt = now - lastTime;
-            lastTime = now;
-            if (dt > 0 && dt < 200) {
-              samples.push(dt);
-            }
-
-            if (ctx && fpsCanvas) {
-              const w = fpsCanvas.width;
-              const h = fpsCanvas.height;
-              ctx.fillStyle = '#0f172a';
-              ctx.fillRect(0, 0, w, h);
-
-              const barW = Math.max(3, Math.floor(w / 60));
-              const recent = samples.slice(-55);
-              recent.forEach((frameMs, idx) => {
-                const fpsVal = Math.min(144, 1000 / frameMs);
-                const barH = Math.max(4, Math.min(h - 6, (fpsVal / 120) * (h - 6)));
-                ctx.fillStyle = fpsVal >= 50 ? '#10b981' : (fpsVal >= 30 ? '#f59e0b' : '#ef4444');
-                ctx.fillRect(idx * (barW + 2) + 4, h - barH - 3, barW, barH);
-              });
-            }
-
-            if (now - startTime < 1100) {
-              fpsRafId = requestAnimationFrame(stepFps);
-            } else {
-              fpsRafId = null;
-              const avgMs = samples.length > 0 ? samples.reduce((a, b) => a + b, 0) / samples.length : 16.6;
-              const avgFps = Math.max(1, Math.round(1000 / avgMs));
-
-              if (cardDom && resDom) {
-                cardDom.classList.add('verified');
-                resDom.textContent = `${avgFps} FPS (${avgMs.toFixed(1)} ms/frame)`;
-                if (metaDom) {
-                  metaDom.textContent = avgFps >= 55
-                    ? (isEn ? 'Optimal 60Hz+ hardware compositing' : 'Fluidité optimale (rendu matériel actif)')
-                    : (isEn ? 'Throttle or power-saving refresh rate' : 'Fréquence modérée ou mode économie');
-                }
-              }
-
-              // Étape 4 : Audit Réseau, Stockage local & DOM
-              progressBar.style.width = '100%';
-              const nodeCount = document.getElementsByTagName('*').length;
-              let storageOk = false;
-              try {
-                localStorage.setItem('__diag_probe', 'ok');
-                storageOk = localStorage.getItem('__diag_probe') === 'ok';
-                localStorage.removeItem('__diag_probe');
-              } catch (e) {}
-
-              const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-              const netType = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
-
-              if (cardSec && resSec) {
-                cardSec.classList.add('verified');
-                resSec.textContent = isEn
-                  ? `Net: ${netType} • ${nodeCount} DOM Nodes`
-                  : `Réseau: ${netType} • ${nodeCount} Nœuds DOM`;
-                if (metaSec) {
-                  metaSec.textContent = isEn
-                    ? `localStorage: ${storageOk ? 'Verified R/W' : 'Blocked'}`
-                    : `Stockage localStorage : ${storageOk ? 'Lecture/Écriture OK' : 'Bloqué'}`;
-                }
-              }
-
-              // Calcul d'un score global réaliste / 100
-              let score = 60;
-              if (hasWebGL) score += 10;
-              if (storageOk) score += 8;
-              score += Math.min(12, Math.round((avgFps / 60) * 12));
-              score += cpuBench.elapsedMs < 15 ? 10 : (cpuBench.elapsedMs < 35 ? 7 : 4);
-              score = Math.min(100, score);
-
-              if (gaugeCircle) {
-                const offset = 264 - (264 * score) / 100;
-                gaugeCircle.style.strokeDashoffset = String(offset);
-                gaugeCircle.style.stroke = score >= 85 ? '#10b981' : (score >= 65 ? '#f59e0b' : '#ef4444');
-              }
-              if (gaugePercentage) gaugePercentage.textContent = `${score}/100`;
-
-              statusText.textContent = isEn ? 'Live diagnostic complete.' : 'Diagnostic matériel complet terminé.';
-              startScanBtn.disabled = false;
-              scanBtnText.textContent = I18N_TRANSLATIONS[currentLang]['modal_relaunch_btn'] || (isEn ? 'Re-run Diagnostics' : 'Relancer le Diagnostic');
-            }
-          }
-
-          fpsRafId = requestAnimationFrame(stepFps);
-        }, 120);
-      }, 200);
-    });
-  }
-}
-
-function initProjectDetailsModal() {
-  const modal = document.getElementById('project-details-modal');
-  const backdrop = document.getElementById('details-backdrop');
-  const closeBtn = document.getElementById('details-close-btn');
-  const bottomCloseBtn = document.getElementById('details-bottom-close-btn');
-
-  if (!modal) return;
-
-  function fermerDetails() {
-    modal.classList.remove('open');
-    modal.classList.add('hidden');
-    modal.style.display = 'none';
-    document.body.style.overflow = '';
-  }
-
-  function ouvrirDetails(projet) {
-    const isEn = currentLang === 'en';
-    document.getElementById('details-modal-category').textContent = isEn ? projet.nomCategorie_en : projet.nomCategorie_fr;
-    document.getElementById('details-modal-title').textContent = isEn ? projet.titre_en : projet.titre_fr;
-    document.getElementById('details-modal-sub').textContent = isEn ? 'Unreal Engine 5.8 — MazeCore / RuleHeist' : 'Unreal Engine 5.8 — MazeCore / RuleHeist';
-    document.getElementById('details-status-pill').textContent = isEn
-      ? (projet.detailsStatus_en || projet.statut_en)
-      : (projet.detailsStatus_fr || projet.statut_fr);
-
-    document.getElementById('details-concept-heading').textContent = isEn ? 'Game Concept & Idea' : 'Concept & Idée du jeu';
-    document.getElementById('details-concept-text').textContent = isEn ? projet.detailsConcept_en : projet.detailsConcept_fr;
-
-    document.getElementById('details-arch-heading').textContent = isEn ? 'Technical Architecture' : 'Architecture Technique';
-    document.getElementById('details-arch-text').textContent = isEn ? projet.detailsArch_en : projet.detailsArch_fr;
-
-    document.getElementById('details-progress-heading').textContent = isEn ? 'Current Progress' : 'État d\'avancement';
-    document.getElementById('details-progress-text').textContent = isEn ? projet.detailsProgress_en : projet.detailsProgress_fr;
-
-    const ghLink = document.getElementById('details-github-link');
-    if (ghLink) {
-      ghLink.href = projet.lienGithub || 'https://github.com/ademsouagui13-cyber';
-    }
-
-    modal.classList.add('open');
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-  }
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.btn-project-details');
-    if (!btn || typeof PROJETS_DATA === 'undefined') return;
-    const pid = btn.getAttribute('data-project-id');
-    const projet = PROJETS_DATA.find((p) => p.id === pid);
-    if (projet) ouvrirDetails(projet);
-  });
-
-  if (closeBtn) closeBtn.addEventListener('click', fermerDetails);
-  if (bottomCloseBtn) bottomCloseBtn.addEventListener('click', fermerDetails);
-  if (backdrop) backdrop.addEventListener('click', fermerDetails);
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) {
-      fermerDetails();
-    }
-  });
-}
-
-/* ----------------------------------------------------------------------------
-   8. COPIE DU COURRIEL & COPYRIGHT
-   ---------------------------------------------------------------------------- */
-function initEmailCopy() {
-  const copyBtn = document.getElementById('btn-copy-email');
-  const copyBtnText = document.getElementById('copy-btn-text');
-  if (!copyBtn) return;
-
-  copyBtn.addEventListener('click', async () => {
-    const email = 'ademsouagui13@gmail.com';
     try {
-      await navigator.clipboard.writeText(email);
-      const originalText = copyBtnText ? copyBtnText.textContent : 'Copier l\'adresse';
-      if (copyBtnText) copyBtnText.textContent = I18N_TRANSLATIONS[currentLang]['contact_copied_btn'];
-
-      setTimeout(() => {
-        if (copyBtnText) copyBtnText.textContent = originalText;
-      }, 2000);
-    } catch(err) {
-      prompt('Adresse email :', email);
-    }
-  });
-}
-
-function initCopyrightYear() {
-  const yearEl = document.getElementById('current-year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-}
-
-/**
- * ============================================================================
- * SAS D'ACCUEIL INTERACTIF & AMORÇAGE DU PORTFOLIO (WELCOME GATE)
- * ============================================================================
- */
-function initWarpGate() {
-  const warpGate = document.getElementById('warp-gate');
-  if (!warpGate) return;
-
-  const warpCanvas = document.getElementById('warp-canvas');
-  const launchBtn = document.getElementById('gate-launch-btn');
-  const launchBtnLabel = document.getElementById('launch-btn-label');
-  const energyFill = document.getElementById('gate-energy-fill');
-  const energyPercentage = document.getElementById('gate-energy-percentage');
-  const promptText = document.getElementById('gate-prompt-text');
-  const skipBtn = document.getElementById('gate-skip-btn');
-  const returnGateBtn = document.getElementById('return-gate-btn');
-
-  let isWarping = false;
-  let audioCtx = null;
-
-  // Initialisation paresseuse de l'AudioContext pour respecter les politiques du navigateur
-  function getAudioContext() {
-    if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        audioCtx = new AudioContextClass();
-      }
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  // Synthétiseur d'accord d'amorçage chaleureux (Ambre / Or)
-  function playBootChord() {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      [261.63, 329.63, 392.00, 493.88, 523.25].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + i * 0.07);
-
-        gain.gain.setValueAtTime(0.001, now + i * 0.07);
-        gain.gain.linearRampToValueAtTime(0.14, now + i * 0.07 + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.65);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + i * 0.07);
-        osc.stop(now + i * 0.07 + 0.7);
+      const reponse = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        signal: controleur.signal,
+        body: JSON.stringify({
+          access_key: CLE,
+          subject: 'Portfolio — ' + (d.sujet || 'Nouveau message'),
+          from_name: d.nom,
+          name: d.nom,
+          email: d.email,
+          replyto: d.email,
+          message: d.message,
+          // Deux pièges : celui de Web3Forms, et le nôtre plus haut.
+          botcheck: false
+        })
       });
-    } catch (e) {}
+
+      let data = null;
+      try { data = await reponse.json(); } catch (err) { data = null; }
+
+      // Web3Forms répond 200 avec { success: true }. Une erreur applicative
+      // (clé invalide, quota) arrive aussi en JSON, avec un message lisible.
+      if (reponse.ok && data && data.success === true) return { ok: true };
+      return { ok: false, raison: (data && data.message) || ('HTTP ' + reponse.status) };
+    } catch (err) {
+      return { ok: false, raison: err && err.name === 'AbortError' ? 'delai' : 'reseau' };
+    } finally {
+      clearTimeout(minuteur);
+    }
   }
 
-  function playWarpSound() {
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(860, now + 0.55);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (envoiEnCours) return;
 
-      gain.gain.setValueAtTime(0.01, now);
-      gain.gain.linearRampToValueAtTime(0.24, now + 0.2);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.75);
-    } catch (e) {}
-  }
-
-  // Animation spatiale interactive sur #warp-canvas (Ambre & Étoiles)
-  let stars = [];
-  let animFrameId = null;
-  let warpSpeedMultiplier = 1;
-
-  if (warpCanvas) {
-    const ctx = warpCanvas.getContext('2d');
-    function resizeCanvas() {
-      warpCanvas.width = warpCanvas.offsetWidth || window.innerWidth;
-      warpCanvas.height = warpCanvas.offsetHeight || window.innerHeight;
-      initStars();
+    // Piège à robots : on fait comme si l'envoi avait réussi, sans rien
+    // transmettre. Un bot ne sait pas qu'il vient d'être ignoré.
+    if (piege && piege.value.trim()) {
+      form.reset();
+      storage.removeItem(KEY_DRAFT);
+      majCompteur();
+      afficherRetour(esc(t('form_ok_bot')), 'success');
+      return;
     }
 
-    function initStars() {
-      stars = [];
-      const count = Math.floor(Math.min(warpCanvas.width, warpCanvas.height) * 0.2);
-      for (let i = 0; i < count; i++) {
-        stars.push({
-          x: (Math.random() - 0.5) * warpCanvas.width,
-          y: (Math.random() - 0.5) * warpCanvas.height,
-          z: Math.random() * warpCanvas.width,
-          size: Math.random() * 1.5 + 0.5,
-          color: Math.random() > 0.5 ? '#2563eb' : (Math.random() > 0.3 ? '#f59e0b' : '#3b82f6')
-        });
-      }
+    const okNom = validerNom();
+    const okEmail = validerEmail();
+    const okMessage = validerMessage();
+
+    if (!(okNom && okEmail && okMessage)) {
+      afficherRetour(esc(t('form_err_general')), 'error');
+      const premier = form.querySelector('.is-invalid');
+      if (premier) premier.focus();
+      return;
     }
 
-    function animateStars() {
-      if (!ctx || warpGate.classList.contains('gate-dismissed')) {
-        animFrameId = requestAnimationFrame(animateStars);
-        return;
-      }
-      ctx.clearRect(0, 0, warpCanvas.width, warpCanvas.height);
-      const cx = warpCanvas.width / 2;
-      const cy = warpCanvas.height / 2;
+    const donnees = {
+      nom: nom.value.trim(),
+      email: email.value.trim(),
+      sujet: sujet.value.trim(),
+      message: message.value.trim()
+    };
 
-      for (let i = 0; i < stars.length; i++) {
-        const star = stars[i];
-        star.z -= 2 * warpSpeedMultiplier;
-        if (star.z <= 0) {
-          star.x = (Math.random() - 0.5) * warpCanvas.width;
-          star.y = (Math.random() - 0.5) * warpCanvas.height;
-          star.z = warpCanvas.width;
-        }
-
-        const k = 280 / star.z;
-        const px = star.x * k + cx;
-        const py = star.y * k + cy;
-
-        if (px >= 0 && px <= warpCanvas.width && py >= 0 && py <= warpCanvas.height) {
-          const size = Math.max(0.6, (1 - star.z / warpCanvas.width) * 3 * star.size);
-          const alpha = Math.min(1, (1 - star.z / warpCanvas.width) * 1.2);
-
-          if (warpSpeedMultiplier > 2) {
-            // Trainées de vitesse lumière
-            const prevK = 280 / (star.z + 20 * warpSpeedMultiplier);
-            const prevPx = star.x * prevK + cx;
-            const prevPy = star.y * prevK + cy;
-            ctx.beginPath();
-            ctx.moveTo(prevPx, prevPy);
-            ctx.lineTo(px, py);
-            ctx.strokeStyle = star.color;
-            ctx.lineWidth = size * 0.9;
-            ctx.globalAlpha = alpha;
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-          } else {
-            ctx.beginPath();
-            ctx.arc(px, py, size, 0, Math.PI * 2);
-            ctx.fillStyle = star.color;
-            ctx.globalAlpha = alpha;
-            ctx.fill();
-            ctx.globalAlpha = 1;
-          }
-        }
-      }
-
-      animFrameId = requestAnimationFrame(animateStars);
+    // Deux cas où l'appel au service ne peut pas aboutir : pas de clé, ou page
+    // ouverte depuis le disque. Dans le second, le navigateur bloque la requête
+    // (origine `null`) — inutile de la lancer pour afficher un échec réseau qui
+    // n'en est pas un.
+    const depuisFichier = location.protocol === 'file:';
+    if (!CLE || depuisFichier) {
+      afficherRetour(
+        esc(depuisFichier ? t('form_local') : t('form_no_key')) + ' <a href="' + lienSecours(donnees) + '" class="feedback__link">' +
+        esc(t('form_fail_link')) + '</a>',
+        'error'
+      );
+      return;
     }
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    animateStars();
-  }
+    occuper(true);
+    const resultat = await poster(donnees);
+    occuper(false);
 
-  // Amorçage fluide et téléportation en 1 clic
-  function demarrerAmorcageEtTeleportation() {
-    if (isWarping) return;
-    isWarping = true;
+    if (resultat.ok) {
+      const texte = t('form_ok')
+        .replace('{nom}', '<strong>' + esc(donnees.nom) + '</strong>')
+        .replace('{email}', '<em>' + esc(donnees.email) + '</em>');
+      afficherRetour(texte, 'success');
 
-    playBootChord();
-
-    // Remplissage progressif et fluide de la barre d'énergie
-    if (energyFill) energyFill.style.width = '100%';
-    if (energyPercentage) energyPercentage.textContent = '100%';
-    if (launchBtnLabel) launchBtnLabel.textContent = (I18N_TRANSLATIONS[currentLang] && I18N_TRANSLATIONS[currentLang]['gate_launching_btn']) || 'CHARGEMENT EN COURS...';
-    if (promptText) {
-      promptText.textContent = (I18N_TRANSLATIONS[currentLang] && I18N_TRANSLATIONS[currentLang]['gate_launching_prompt']) || 'ACCÈS VALIDÉ — OUVERTURE DU PORTFOLIO...';
-      promptText.style.color = '#2563eb';
+      form.reset();
+      storage.removeItem(KEY_DRAFT);
+      [nom, email, message].forEach((c) => c.classList.remove('is-valid', 'is-invalid'));
+      majCompteur();
+      return;
     }
 
-    // Amorçage du saut après 380ms
-    setTimeout(() => {
-      playWarpSound();
-      warpSpeedMultiplier = 16;
-      warpGate.classList.add('gate-teleporting');
-    }, 380);
+    // Échec : on ne prétend pas le contraire, et surtout on ne perd pas le texte.
+    const motif = resultat.raison === 'delai' ? t('form_err_timeout')
+      : resultat.raison === 'reseau' ? t('form_err_network')
+      : t('form_err_server');
 
-    // Fin du saut et atterrissage sur le Hub
-    setTimeout(() => {
-      warpGate.classList.add('gate-dismissed');
-      document.body.classList.remove('gate-locked');
-      warpSpeedMultiplier = 1;
-      isWarping = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 880);
-  }
+    afficherRetour(
+      esc(motif) + ' ' + esc(t('form_fail')) + ' <a href="' + lienSecours(donnees) +
+      '" class="feedback__link">' + esc(t('form_fail_link')) + '</a>',
+      'error'
+    );
+  });
+}
 
-  if (launchBtn) {
-    launchBtn.addEventListener('click', demarrerAmorcageEtTeleportation);
-  }
+/* ----------------------------------------------------------------------------
+   09. MODALES
+   ---------------------------------------------------------------------------- */
+let dernierFocus = null;
 
-  // Raccourci clavier Espace / Entrée pour entrer directement
-  window.addEventListener('keydown', (e) => {
-    if (!warpGate.classList.contains('gate-dismissed') && !isWarping) {
-      if (e.code === 'Space' || e.code === 'Enter') {
-        e.preventDefault();
-        demarrerAmorcageEtTeleportation();
-      }
+function ouvrirModale(id) {
+  const modale = document.getElementById(id);
+  if (!modale) return;
+
+  dernierFocus = document.activeElement;
+  modale.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  const premier = modale.querySelector('button, a[href], input, [tabindex]:not([tabindex="-1"])');
+  if (premier) premier.focus();
+}
+
+function fermerModale(id) {
+  const modale = document.getElementById(id);
+  if (!modale) return;
+
+  modale.classList.add('hidden');
+  document.body.style.overflow = '';
+
+  if (dernierFocus && typeof dernierFocus.focus === 'function') dernierFocus.focus();
+  dernierFocus = null;
+}
+
+function initModales() {
+  // Fermeture : fond, croix, bouton du bas
+  document.addEventListener('click', (e) => {
+    const cible = e.target.closest('[data-close]');
+    if (cible) fermerModale(cible.getAttribute('data-close'));
+  });
+
+  // Échap
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    $$('.modal:not(.hidden)').forEach((m) => fermerModale(m.id));
+  });
+
+  // Piège à focus : la tabulation reste dans la modale ouverte
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const modale = $('.modal:not(.hidden)');
+    if (!modale) return;
+
+    const focusables = $$('a[href], button:not([disabled]), input, textarea, [tabindex]:not([tabindex="-1"])', modale);
+    if (focusables.length === 0) return;
+
+    const premier = focusables[0];
+    const dernier = focusables[focusables.length - 1];
+
+    if (e.shiftKey && document.activeElement === premier) {
+      e.preventDefault();
+      dernier.focus();
+    } else if (!e.shiftKey && document.activeElement === dernier) {
+      e.preventDefault();
+      premier.focus();
     }
   });
 
-  // Bouton pour sauter l'intro
-  if (skipBtn) {
-    skipBtn.addEventListener('click', () => {
-      warpGate.classList.add('gate-dismissed');
-      document.body.classList.remove('gate-locked');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+  initDiagnostic();
+}
+
+function ouvrirDetails(p) {
+  const d = p.details || {};
+  const en = state.lang === 'en';
+
+  $('#details-category').textContent = libelleCategorie(p.cat);
+  $('#details-title').textContent = en ? p.titre_en : p.titre_fr;
+  $('#details-sub').textContent = en ? (d.sub_en || '') : (d.sub_fr || '');
+  $('#details-status').textContent = en ? (d.status_en || p.statut_en || '') : (d.status_fr || p.statut_fr || '');
+
+  $('#details-concept-h').textContent = t('details_concept');
+  $('#details-arch-h').textContent = t('details_arch');
+  $('#details-progress-h').textContent = t('details_progress');
+
+  $('#details-concept-p').textContent = en ? (d.concept_en || '') : (d.concept_fr || '');
+  $('#details-arch-p').textContent = en ? (d.arch_en || '') : (d.arch_fr || '');
+  $('#details-progress-p').textContent = en ? (d.progress_en || '') : (d.progress_fr || '');
+
+  const lien = $('#details-github');
+  if (lien) lien.href = p.github || 'https://github.com/ademsouagui13-cyber';
+
+  ouvrirModale('project-details-modal');
+}
+
+/* --- Diagnostic matériel -------------------------------------------------- */
+function initDiagnostic() {
+  const bouton = $('#btn-start-full-scan');
+  if (!bouton) return;
+
+  const libelle = $('#scan-btn-text');
+  const barre = $('#scan-progress-bar');
+  const statut = $('#scan-status-text');
+  const jauge = $('#gauge-circle');
+  const pourcentage = $('#gauge-percentage');
+  const canvas = $('#fps-canvas-preview');
+
+  const carteGpu = $('#card-gpu');
+  const carteCpu = $('#card-cpu');
+  const carteFps = $('#card-dom');
+  const carteRes = $('#card-security');
+
+  let rafId = null;
+
+  function stressCpu() {
+    const t0 = performance.now();
+    let premiers = 0;
+    for (let n = 2; n < 35000; n++) {
+      let estPremier = true;
+      const limite = Math.sqrt(n);
+      for (let d = 2; d <= limite; d++) {
+        if (n % d === 0) { estPremier = false; break; }
+      }
+      if (estPremier) premiers++;
+    }
+    const duree = Math.max(1, performance.now() - t0);
+    return { premiers, ms: Math.round(duree * 10) / 10 };
   }
 
-  // Bouton "Sas d'accueil" pour réouvrir le sas depuis le Hub
-  if (returnGateBtn) {
-    returnGateBtn.addEventListener('click', () => {
-      if (energyFill) energyFill.style.width = '0%';
-      if (energyPercentage) energyPercentage.textContent = 'PRÊT';
-      if (launchBtnLabel) launchBtnLabel.textContent = "INITIALISER L'ACCÈS AU PORTFOLIO \u2192";
-      if (promptText) {
-        promptText.textContent = 'CLIQUEZ SUR LE BOUTON OU APPUYEZ SUR ESPACE POUR ENTRER';
-        promptText.style.color = '#64748b';
+  bouton.addEventListener('click', () => {
+    const en = state.lang === 'en';
+    bouton.disabled = true;
+    if (libelle) libelle.textContent = t('modal_running');
+    if (barre) barre.style.width = '12%';
+    if (statut) statut.textContent = t('modal_step_gpu');
+    if (jauge) jauge.style.strokeDashoffset = '264';
+    if (pourcentage) pourcentage.textContent = '...';
+
+    setTimeout(() => {
+      // 1 — GPU
+      let gpu = en ? 'Standard hardware accelerator' : 'Accélérateur matériel standard';
+      let webgl = false;
+      try {
+        const test = document.createElement('canvas');
+        const gl = test.getContext('webgl') || test.getContext('experimental-webgl');
+        if (gl) {
+          webgl = true;
+          const ext = gl.getExtension('WEBGL_debug_renderer_info');
+          if (ext) {
+            const nom = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+            if (nom) gpu = nom.replace(/angle \(/i, '').replace(/\)/g, '');
+          }
+        }
+      } catch (err) { /* WebGL indisponible */ }
+
+      if (carteGpu) {
+        carteGpu.classList.add('is-done');
+        $('#res-gpu').textContent = gpu.length > 34 ? gpu.slice(0, 34) + '…' : gpu;
+        $('#meta-gpu').textContent = window.screen.width + '×' + window.screen.height +
+          ' · DPR ' + (window.devicePixelRatio || 1).toFixed(1);
       }
 
-      warpGate.classList.remove('gate-dismissed', 'gate-teleporting');
-      document.body.classList.add('gate-locked');
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    });
+      if (barre) barre.style.width = '44%';
+      if (statut) statut.textContent = t('modal_step_cpu');
+
+      setTimeout(() => {
+        // 2 — CPU
+        const bench = stressCpu();
+        const coeurs = navigator.hardwareConcurrency || 4;
+
+        if (carteCpu) {
+          carteCpu.classList.add('is-done');
+          $('#res-cpu').textContent = coeurs + (en ? ' logical cores' : ' cœurs logiques');
+          $('#meta-cpu').textContent = bench.ms + ' ms · ' + bench.premiers + (en ? ' primes' : ' premiers');
+        }
+
+        if (barre) barre.style.width = '70%';
+        if (statut) statut.textContent = t('modal_step_fps');
+
+        // 3 — FPS
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const mesures = [];
+        const debut = performance.now();
+        let dernier = debut;
+
+        function image(maintenant) {
+          const dt = maintenant - dernier;
+          dernier = maintenant;
+          if (dt > 0 && dt < 200) mesures.push(dt);
+
+          if (ctx && canvas) {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.fillStyle = getComputedStyle(document.documentElement)
+              .getPropertyValue('--paper-2').trim() || '#ECE9E1';
+            ctx.fillRect(0, 0, w, h);
+
+            const largeur = Math.max(3, Math.floor(w / 60));
+            const recentes = mesures.slice(-55);
+            recentes.forEach((ms, i) => {
+              const fps = Math.min(144, 1000 / ms);
+              const hauteur = Math.max(4, Math.min(h - 6, (fps / 120) * (h - 6)));
+              ctx.fillStyle = fps >= 50 ? '#14743F' : (fps >= 30 ? '#B45309' : '#B3261E');
+              ctx.fillRect(i * (largeur + 2) + 4, h - hauteur - 3, largeur, hauteur);
+            });
+          }
+
+          if (maintenant - debut < 1100) {
+            rafId = requestAnimationFrame(image);
+            return;
+          }
+
+          rafId = null;
+          terminer();
+        }
+
+        // Conclut la mesure. Appelée normalement par la boucle, ou par le
+        // minuteur de secours si requestAnimationFrame ne se déclenche pas
+        // (onglet en arrière-plan, navigateur qui limite le rendu).
+        let fini = false;
+        function terminer() {
+          if (fini) return;
+          fini = true;
+
+          const moyenne = mesures.length
+            ? mesures.reduce((a, b) => a + b, 0) / mesures.length
+            : 16.6;
+          const fps = Math.max(1, Math.round(1000 / moyenne));
+
+          if (carteFps) {
+            carteFps.classList.add('is-done');
+            $('#res-dom').textContent = fps + ' FPS';
+            $('#meta-dom').textContent = moyenne.toFixed(1) + ' ms / frame';
+          }
+
+          // 4 — Réseau, DOM, stockage
+          if (barre) barre.style.width = '100%';
+
+          let stockage = false;
+          try {
+            localStorage.setItem('__probe', 'ok');
+            stockage = localStorage.getItem('__probe') === 'ok';
+            localStorage.removeItem('__probe');
+          } catch (err) { stockage = false; }
+
+          const noeuds = document.getElementsByTagName('*').length;
+
+          if (carteRes) {
+            carteRes.classList.add('is-done');
+            $('#res-security').textContent = (navigator.onLine ? 'ONLINE' : 'OFFLINE') + ' · ' + noeuds + ' DOM';
+            $('#meta-security').textContent = 'localStorage : ' + (stockage ? 'OK' : '—');
+          }
+
+          let score = 60;
+          if (webgl) score += 10;
+          if (stockage) score += 8;
+          score += Math.min(12, Math.round((fps / 60) * 12));
+          score += bench.ms < 15 ? 10 : (bench.ms < 35 ? 7 : 4);
+          score = Math.min(100, score);
+
+          if (jauge) {
+            jauge.style.strokeDashoffset = String(264 - (264 * score) / 100);
+            jauge.style.stroke = score >= 85 ? '#14743F' : (score >= 65 ? '#B45309' : '#B3261E');
+          }
+          if (pourcentage) pourcentage.textContent = score + '/100';
+          if (statut) statut.textContent = t('modal_done');
+
+          bouton.disabled = false;
+          if (libelle) libelle.textContent = t('modal_again');
+        }
+
+        rafId = requestAnimationFrame(image);
+        setTimeout(terminer, 2600);
+      }, 140);
+    }, 200);
+  });
+
+  // On coupe la mesure si la modale se ferme
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close="hud-modal"]') && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
+}
+
+/* ----------------------------------------------------------------------------
+   10. PETITS DÉTAILS
+   ---------------------------------------------------------------------------- */
+function initCopieCourriel() {
+  const bouton = $('#btn-copy-email');
+  const texte = $('#copy-text');
+  if (!bouton) return;
+
+  bouton.addEventListener('click', async () => {
+    const courriel = 'ademsouagui13@gmail.com';
+    try {
+      await navigator.clipboard.writeText(courriel);
+      if (texte) {
+        texte.textContent = t('copy_ok');
+        setTimeout(() => { texte.textContent = t('copy'); }, 1800);
+      }
+    } catch (err) {
+      window.location.href = 'mailto:' + courriel;
+    }
+  });
+}
+
+function initAnnee() {
+  const el = $('#year');
+  if (el) el.textContent = new Date().getFullYear();
+}
+
+function initHorloge() {
+  const el = $('#clock');
+  if (!el) return;
+
+  const maj = () => {
+    try {
+      const parties = new Intl.DateTimeFormat('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'America/Toronto'
+      }).formatToParts(new Date());
+
+      const h = parties.find((p) => p.type === 'hour');
+      const m = parties.find((p) => p.type === 'minute');
+      el.textContent = h.value + ':' + m.value;
+    } catch (err) {
+      el.textContent = '';
+    }
+  };
+
+  maj();
+  setInterval(maj, 30000);
+}
+
+/* ----------------------------------------------------------------------------
+   11. PALETTE DE COMMANDES — Ctrl+K / ⌘K
+   Une seule surface pour tout : les sections, chaque projet, chaque action.
+   Recherche par sous-séquence (on tape « cfl » et CitéFlux sort), navigation
+   entièrement au clavier, et un état vide qui propose des pistes.
+   ---------------------------------------------------------------------------- */
+const CMD_ICONS = {
+  nav: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  project: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v10H3z"/></svg>',
+  action: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>'
+};
+
+let cmdIndex = 0;
+let cmdResults = [];
+let cmdFocusAvant = null;
+
+/** Message bref en bas de l'écran, pour les actions qui ne quittent pas la page. */
+let toastTimer = 0;
+function toast(message) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-on'), 2200);
+}
+
+function estDansUnChamp(el) {
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+}
+
+/** Défilement vers une ancre, sans empiler l'historique. */
+function allerA(href) {
+  const cible = document.querySelector(href);
+  if (!cible) return;
+  cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function basculerTheme() {
+  const suivant = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  storage.setItem(KEY_THEME, suivant);
+  appliquerTheme(suivant);
+  toast(t('cmd_act_theme') + ' — ' + suivant);
+}
+
+function basculerMouvement() {
+  const off = document.documentElement.dataset.motion === 'off';
+  document.documentElement.dataset.motion = off ? 'on' : 'off';
+  toast(off ? t('cmd_act_motion_on') : t('cmd_act_motion'));
+}
+
+async function copierCourriel() {
+  const courriel = 'ademsouagui13@gmail.com';
+  try {
+    await navigator.clipboard.writeText(courriel);
+    toast(t('cmd_act_copy_ok') + ' — ' + courriel);
+  } catch (err) {
+    window.location.href = 'mailto:' + courriel;
   }
 }
 
-function echapperHTML(str) {
-  if (typeof str !== 'string') return '';
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+function telechargerCV() {
+  const lien = document.createElement('a');
+  lien.href = 'assets/CV_Adem.pdf';
+  lien.download = 'CV_Adem_Souagui.pdf';
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  toast(t('cmd_act_cv'));
 }
+
+/** Amène la page sur un projet et ouvre sa fiche. */
+function allerProjet(p) {
+  const en = state.lang === 'en';
+  const titre = en ? p.titre_en : p.titre_fr;
+
+  // Le filtre courant pourrait masquer la carte : on repart de la liste entière.
+  state.cat = 'all';
+  state.query = '';
+  const champ = $('#project-search');
+  if (champ) champ.value = '';
+  rendreOnglets();
+  rendreProjets();
+
+  allerA('#projets');
+
+  const carte = $('.proj[data-id="' + p.id + '"]');
+  if (!carte) return;
+
+  setTimeout(() => {
+    const tete = $('.proj__head', carte);
+    if (tete && tete.getAttribute('aria-expanded') !== 'true') tete.click();
+    carte.classList.add('is-flash');
+    setTimeout(() => carte.classList.remove('is-flash'), 1400);
+  }, 320);
+
+  toast(titre);
+}
+
+function construireCommandes() {
+  const en = state.lang === 'en';
+  const cmds = [];
+
+  [
+    ['#accueil', 'nav_home'],
+    ['#a-propos', 'nav_about'],
+    ['#competences', 'nav_skills'],
+    ['#projets', 'nav_projects'],
+    ['#contact', 'nav_contact']
+  ].forEach(([href, cle]) => {
+    cmds.push({
+      g: 'nav', icone: 'nav',
+      label: t(cle), sub: href.replace('#', ''),
+      kw: href + ' ' + t(cle) + ' section',
+      run: () => allerA(href)
+    });
+  });
+
+  PROJETS_DATA.forEach((p) => {
+    const titre = en ? p.titre_en : p.titre_fr;
+    const cat = libelleCategorie(p.cat);
+    cmds.push({
+      g: 'projects', icone: 'project',
+      label: titre,
+      sub: cat + (p.annee ? ' · ' + p.annee : ''),
+      kw: [p.titre_fr, p.titre_en, cat, (p.tech || []).join(' ')].join(' '),
+      run: () => allerProjet(p)
+    });
+  });
+
+  const sombre = document.documentElement.dataset.theme === 'dark';
+  const motionOff = document.documentElement.dataset.motion === 'off';
+
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_theme'), sub: sombre ? '→ clair' : '→ sombre',
+    kw: 'theme sombre clair dark light apparence couleur mode',
+    run: basculerTheme
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: en ? t('cmd_act_lang_back') : t('cmd_act_lang'), sub: en ? 'FR' : 'EN',
+    kw: 'langue language english francais french fr en traduire',
+    run: () => appliquerLangue(en ? 'fr' : 'en')
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_cv'), sub: 'PDF',
+    kw: 'cv resume curriculum pdf telecharger download emploi stage',
+    run: telechargerCV
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_copy'), sub: 'ademsouagui13@gmail.com',
+    kw: 'copier email courriel contact adresse',
+    run: copierCourriel
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_scan'), sub: 'WebGL · CPU · FPS',
+    kw: 'diagnostic systeme scan benchmark fps gpu cpu performance outil',
+    run: () => ouvrirModale('hud-modal')
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_github'), sub: 'github.com',
+    kw: 'github code source depot repo git profil',
+    run: () => window.open('https://github.com/ademsouagui13-cyber', '_blank', 'noopener')
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_linkedin'), sub: 'linkedin.com',
+    kw: 'linkedin profil reseau professionnel',
+    run: () => window.open('https://www.linkedin.com/in/adem-souagui-1550843b8/', '_blank', 'noopener')
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: motionOff ? t('cmd_act_motion_on') : t('cmd_act_motion'), sub: 'motion',
+    kw: 'animation fond motion pause mouvement reduire arreter',
+    run: basculerMouvement
+  });
+  cmds.push({
+    g: 'actions', icone: 'action',
+    label: t('cmd_act_top'), sub: '↑',
+    kw: 'haut top accueil remonter scroll debut',
+    run: () => allerA('#accueil')
+  });
+
+  return cmds;
+}
+
+/** Minuscules sans accents. Personne ne tape « CitéFlux » avec son accent dans
+ *  une palette : « citeflux », « competences » et « resume » doivent tomber juste.
+ *  La décomposition NFD garde la même longueur, donc les positions restent
+ *  valables pour le surlignage. */
+function normaliser(str) {
+  return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+/** Sous-séquence : les lettres de `aiguille` apparaissent dans l'ordre dans
+ *  `foin`. Renvoie null sinon, et sinon un score qui récompense les lettres
+ *  collées, plus la largeur de la fenêtre couverte — c'est elle qui empêche
+ *  « snake » de traverser trois mots-clés pour se reconstituer. */
+function sousSequence(aiguille, foin) {
+  let i = 0;
+  let score = 0;
+  let suite = 0;
+  let debut = -1;
+  let fin = -1;
+
+  for (let j = 0; j < foin.length && i < aiguille.length; j += 1) {
+    if (foin[j] === aiguille[i]) {
+      if (debut === -1) debut = j;
+      fin = j;
+      suite += 1;
+      score += suite;
+      i += 1;
+    } else {
+      suite = 0;
+    }
+  }
+
+  if (i !== aiguille.length) return null;
+  return { score, largeur: fin - debut + 1 };
+}
+
+/** Score de correspondance, du plus sûr au plus flou.
+ *  Un mot trouvé dans le libellé vaut mieux qu'un mot trouvé dans les mots-clés,
+ *  et la sous-séquence ne s'applique qu'à une fenêtre serrée — sinon « cfl »
+ *  ramènerait la moitié du site à cause des technologies listées. */
+function scoreCmd(requete, cmd) {
+  if (!requete) return 1;
+
+  const q = normaliser(requete);
+  const label = normaliser(cmd.label);
+  const sub = normaliser(cmd.sub || '');
+  const kw = normaliser(cmd.kw || '');
+
+  let i = label.indexOf(q);
+  if (i !== -1) return 2000 - i + (i === 0 ? 500 : 0);
+
+  i = sub.indexOf(q);
+  if (i !== -1) return 1400 - i;
+
+  i = kw.indexOf(q);
+  if (i !== -1) return 900 - Math.min(i, 200);
+
+  const dansLabel = sousSequence(q, label);
+  if (dansLabel && dansLabel.largeur <= q.length * 8) return 400 + dansLabel.score;
+
+  // Trois lettres minimum, et les lettres doivent rester groupées : au-delà de
+  // quatre caractères par lettre tapée, ce n'est plus une abréviation, c'est du bruit.
+  if (q.length >= 3) {
+    const large = sousSequence(q, label + ' ' + sub + ' ' + kw);
+    if (large && large.largeur <= q.length * 4) return Math.round(large.score * 0.5);
+  }
+
+  return -1;
+}
+
+function surligner(texte, requete) {
+  if (!requete) return esc(texte);
+  const q = normaliser(requete);
+  const i = normaliser(texte).indexOf(q);
+  if (i === -1) return esc(texte);
+  return esc(texte.slice(0, i)) +
+    '<mark class="cmd__mk">' + esc(texte.slice(i, i + q.length)) + '</mark>' +
+    esc(texte.slice(i + q.length));
+}
+
+function rendreCmd(requete) {
+  const liste = $('#cmd-list');
+  const compteur = $('#cmd-count');
+  if (!liste) return;
+
+  const tous = construireCommandes();
+  const notes = tous
+    .map((cmd) => ({ cmd, score: scoreCmd(requete, cmd) }))
+    .filter((x) => x.score > -1)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 14);
+
+  const groupes = [
+    ['nav', 'cmd_group_nav'],
+    ['projects', 'cmd_group_projects'],
+    ['actions', 'cmd_group_actions']
+  ];
+
+  // L'ordre affiché est groupé, pas celui du score : on construit la liste
+  // finale dans cet ordre, sinon la flèche du bas sauterait d'un groupe à
+  // l'autre au hasard.
+  const ordonne = [];
+  groupes.forEach(([id]) => {
+    notes.filter((x) => x.cmd.g === id).forEach((x) => ordonne.push(x.cmd));
+  });
+
+  cmdResults = ordonne;
+  if (cmdIndex >= cmdResults.length) cmdIndex = 0;
+  if (cmdIndex < 0) cmdIndex = 0;
+
+  if (!cmdResults.length) {
+    liste.innerHTML = '<p class="cmd__empty">' + esc(t('cmd_empty')) + '</p>';
+    if (compteur) compteur.textContent = '';
+    const champ = $('#cmd-input');
+    if (champ) champ.setAttribute('aria-activedescendant', '');
+    return;
+  }
+
+  let html = '';
+  let rang = 0;
+  groupes.forEach(([id, cle]) => {
+    const dedans = notes.filter((x) => x.cmd.g === id);
+    if (!dedans.length) return;
+    html += '<p class="cmd__grp">' + esc(t(cle)) + '</p>';
+    dedans.forEach(({ cmd }) => {
+      const i = rang;
+      html += '<button type="button" class="cmd__item' + (i === cmdIndex ? ' is-sel' : '') + '"' +
+        ' role="option" id="cmd-i-' + i + '" aria-selected="' + (i === cmdIndex) + '" data-i="' + i + '">' +
+        '<span class="cmd__ico" aria-hidden="true">' + CMD_ICONS[cmd.icone] + '</span>' +
+        '<span class="cmd__txt">' +
+          '<span class="cmd__lbl">' + surligner(cmd.label, requete) + '</span>' +
+          (cmd.sub ? '<span class="cmd__sub">' + esc(cmd.sub) + '</span>' : '') +
+        '</span>' +
+      '</button>';
+      rang += 1;
+    });
+  });
+
+  liste.innerHTML = html;
+
+  if (compteur) compteur.textContent = t('cmd_count').replace('{n}', String(cmdResults.length));
+  majCmdSelection(false);
+}
+
+function majCmdSelection(defiler) {
+  const liste = $('#cmd-list');
+  const champ = $('#cmd-input');
+  if (!liste) return;
+
+  $$('.cmd__item', liste).forEach((el) => {
+    const actif = Number(el.getAttribute('data-i')) === cmdIndex;
+    el.classList.toggle('is-sel', actif);
+    el.setAttribute('aria-selected', String(actif));
+  });
+
+  const actif = $('.cmd__item.is-sel', liste);
+  if (champ) {
+    champ.setAttribute('aria-activedescendant', actif ? actif.id : '');
+  }
+  if (actif && defiler) actif.scrollIntoView({ block: 'nearest' });
+}
+
+function executerCmd(i) {
+  const cmd = cmdResults[i];
+  if (!cmd) return;
+  fermerCmd();
+  // Une frame plus tard : l'overlay a disparu, le défilement ne se bat pas
+  // avec la restauration du focus.
+  setTimeout(() => { cmd.run(); }, 12);
+}
+
+function ouvrirCmd() {
+  const el = $('#cmd');
+  const champ = $('#cmd-input');
+  if (!el || !champ) return;
+  if (!el.classList.contains('hidden')) return;
+
+  cmdFocusAvant = document.activeElement;
+  el.classList.remove('hidden');
+  document.documentElement.classList.add('cmd-open');
+  document.body.style.overflow = 'hidden';
+
+  champ.value = '';
+  cmdIndex = 0;
+  rendreCmd('');
+  champ.focus();
+}
+
+function fermerCmd() {
+  const el = $('#cmd');
+  if (!el || el.classList.contains('hidden')) return;
+
+  el.classList.add('hidden');
+  document.documentElement.classList.remove('cmd-open');
+  document.body.style.overflow = '';
+
+  if (cmdFocusAvant && typeof cmdFocusAvant.focus === 'function') cmdFocusAvant.focus();
+  cmdFocusAvant = null;
+}
+
+function initPalette() {
+  const el = $('#cmd');
+  const champ = $('#cmd-input');
+  if (!el || !champ) return;
+
+  // Sur Mac on affiche ⌘, ailleurs Ctrl. C'est un détail, mais un raccourci
+  // qui affiche la mauvaise touche ne se retient pas.
+  const kbd = $('#cmd-kbd');
+  if (kbd && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) kbd.textContent = '⌘';
+
+  const ouvrir = $('#cmd-open');
+  if (ouvrir) ouvrir.addEventListener('click', ouvrirCmd);
+
+  $$('[data-cmd-close]').forEach((n) => n.addEventListener('click', fermerCmd));
+
+  champ.addEventListener('input', () => {
+    cmdIndex = 0;
+    rendreCmd(champ.value);
+  });
+
+  // La souris sélectionne, sans voler le focus du champ.
+  $('#cmd-list')?.addEventListener('pointermove', (e) => {
+    const item = e.target.closest('.cmd__item');
+    if (!item) return;
+    const i = Number(item.getAttribute('data-i'));
+    if (i === cmdIndex) return;
+    cmdIndex = i;
+    majCmdSelection(false);
+  });
+
+  $('#cmd-list')?.addEventListener('click', (e) => {
+    const item = e.target.closest('.cmd__item');
+    if (item) executerCmd(Number(item.getAttribute('data-i')));
+  });
+
+  el.addEventListener('keydown', (e) => {
+    const n = cmdResults.length;
+
+    if (e.key === 'Escape') { e.preventDefault(); fermerCmd(); return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); cmdIndex = n ? (cmdIndex + 1) % n : 0; majCmdSelection(true); return; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); cmdIndex = n ? (cmdIndex - 1 + n) % n : 0; majCmdSelection(true); return; }
+    if (e.key === 'Home') { e.preventDefault(); cmdIndex = 0; majCmdSelection(true); return; }
+    if (e.key === 'End') { e.preventDefault(); cmdIndex = Math.max(0, n - 1); majCmdSelection(true); return; }
+    if (e.key === 'Enter') { e.preventDefault(); executerCmd(cmdIndex); return; }
+
+    // Tab reste dans la palette : on ne peut pas se perdre derrière l'overlay.
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      champ.focus();
+    }
+  });
+
+  // Raccourci global : Ctrl+K, ⌘K, et « / » hors d'un champ de saisie.
+  document.addEventListener('keydown', (e) => {
+    const touche = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && touche === 'k') {
+      e.preventDefault();
+      if (el.classList.contains('hidden')) ouvrirCmd(); else fermerCmd();
+      return;
+    }
+    if (touche === '/' && !estDansUnChamp(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      ouvrirCmd();
+    }
+  });
+}
+
+/* ----------------------------------------------------------------------------
+   DÉMARRAGE
+   ---------------------------------------------------------------------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  initFond();
+  initLangue();
+  initNav();
+  initProgress();
+  rendreCompetences();
+  initProjets();
+  initFormulaire();
+  initModales();
+  initCopieCourriel();
+  initPalette();
+  initAnnee();
+  initHorloge();
+  initReveal();
+  initCompteurs(); // après initProjets : les valeurs réelles sont déjà écrites
+});

@@ -5,3 +5,13 @@ Thumbs.db
 .vscode/
 *.tmp
 *.log
+
+# Captures et scripts de vérification locaux
+.qa/
+
+# Sauvegardes locales et outils de test (jamais dans le dépôt)
+_backup/
+_test/
+node_modules/
+package.json
+package-lock.json

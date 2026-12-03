@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>La marque — Adem Souagui</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #FFFFFF; --paper-2: #F3F6F2; --paper-3: #E6EDE5;
+    --ink: #17211B; --ink-2: #404D44; --ink-3: #647067;
+    --rule: rgba(28, 62, 41, .2); --rule-soft: rgba(28, 62, 41, .1);
+    --accent: #156B40; --accent-text: #156B40; --accent-soft: rgba(21, 107, 64, .07);
+    --on-accent: #FFFFFF;
+    --f-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --f-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --f-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0B0C0B; --paper-2: #141613; --paper-3: #20231F;
+    --ink: #F5F3ED; --ink-2: #D0CFC5; --ink-3: #A4A69B;
+    --rule: rgba(242, 239, 228, .2); --rule-soft: rgba(242, 239, 228, .1);
+    --accent: #FF9A52; --accent-text: #FFAD72; --accent-soft: rgba(255, 154, 82, .08);
+    --on-accent: #17120D;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 44px 18px 90px;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--f-sans); font-size: 14px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  .mk { color: var(--ink); --mk-acc: var(--accent); display: block; flex: none; }
+
+  header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+  .kicker { color: var(--accent-text); font: 9px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font: 400 clamp(2.1rem, 5vw, 3rem)/1 var(--f-display); letter-spacing: -.02em; margin: 0; }
+  .sub { max-width: 56ch; margin: 14px 0 0; color: var(--ink-2); font-size: 13px; }
+  .toggle { display: inline-flex; border: 1px solid var(--rule); }
+  .toggle button { appearance: none; background: none; border: 0; padding: 10px 14px; color: var(--ink-3); font: 9px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+  .cover { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 64px 20px 58px; border-bottom: 1px solid var(--rule); }
+  .cover__name { font: 400 clamp(1.7rem, 4vw, 2.3rem)/1 var(--f-display); margin: 0; }
+  .cover__name em { font-style: italic; color: var(--accent-text); }
+  .cover__role { margin: 8px 0 0; color: var(--ink-3); font: 9px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+
+  .plate { padding: 34px 0; border-bottom: 1px solid var(--rule); }
+  .plate__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+  .plate__n { color: var(--accent); font: 9px var(--f-mono); letter-spacing: .1em; }
+  .plate__title { font: 400 1.35rem/1.2 var(--f-display); margin: 0; }
+  .plate__note { margin-left: auto; color: var(--ink-3); font: 9px var(--f-mono); letter-spacing: .04em; }
+
+  .stage { display: flex; align-items: flex-end; gap: 42px; flex-wrap: wrap; padding: 30px 24px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .stage--dark { background: #0B0C0B; border-color: #22241F; }
+  .stage--dark .mk { color: #F5F3ED; --mk-acc: #FF9A52; }
+  .stage + .stage { margin-top: 10px; }
+  .size { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .size span { color: var(--ink-3); font: 8px var(--f-mono); letter-spacing: .06em; }
+  .stage--dark .size span { color: #8A8B82; }
+
+  .tiles { display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap; }
+  .tiles img { display: block; }
+
+  .mock { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 470px; padding: 10px 16px; border: 1px solid var(--rule); background: var(--paper); }
+  .mock__txt { display: flex; flex-direction: column; line-height: 1.35; }
+  .mock__name { font-size: 12px; font-weight: 500; }
+  .mock__sub { color: var(--ink-3); font: 8px var(--f-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .mock__nav { margin-left: auto; color: var(--ink-3); font: 8px var(--f-mono); letter-spacing: .1em; white-space: nowrap; }
+  .mock--dark { background: #0B0C0B; border-color: #22241F; }
+  .mock--dark .mock__sub, .mock--dark .mock__nav { color: #8A8B82; }
+  .mock--dark .mk { color: #F5F3ED; --mk-acc: #FF9A52; }
+  .mock--dark .mock__name { color: #F5F3ED; }
+
+  .notes { padding: 34px 0 0; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 760px) { .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; } }
+  .note { border-top: 1px solid var(--accent); padding-top: 12px; }
+  .note h3 { font: 500 10px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 8px; }
+  .note p { margin: 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.7; }
+
+  .pending { margin-top: 40px; padding: 20px 22px; border-left: 2px solid var(--accent); background: var(--accent-soft); }
+  .pending p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .pending b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="mk" viewBox="-28.00 -740.00 748.22 758.28">
+    <g transform="scale(1,-1)">
+      <path fill="currentColor" d="M-3 0Q-18 0 -18 10Q-18 20 -4 23L11 26Q31 30 41.0 45.5Q51 61 58 89L213 714Q215 724 219.5 727.0Q224 730 228 730Q233 730 237.5 727.0Q242 724 244 714L402 80Q409 52 418.0 41.0Q427 30 446 26L461 23Q475 20 475 10Q475 0 460 0H289Q275 0 275 11Q275 22 292 23L311 25Q328 27 332.5 36.0Q337 45 332 67L294 222Q288 248 261 248H156Q130 248 123 222L89 88Q74 31 119 25L134 23Q151 20 151 11Q151 0 137 0ZM153 278H263Q279 278 276 295L212 563H207L140 295Q137 278 153 278Z"/>
+      <path fill="var(--mk-acc)" d="M173 -9Q145 -9 113.5 -3.0Q82 3 54.5 13.5Q27 24 11 38Q6 43 4.5 48.0Q3 53 5 63L33 220Q36 238 49 238Q61 238 61 218L62 179Q64 95 91.0 58.0Q118 21 179 21Q235 21 272.0 61.5Q309 102 309 170Q309 214 285.0 262.0Q261 310 218 358Q167 415 142.5 462.0Q118 509 118 561Q118 602 138.0 640.5Q158 679 198.5 704.5Q239 730 302 730Q389 730 435 691Q449 680 445 658L417 512Q414 497 403 497Q392 497 390 514L389 535Q385 616 366.5 658.5Q348 701 293 701Q253 701 229.0 683.0Q205 665 194.0 638.5Q183 612 183 586Q183 557 191.0 530.5Q199 504 218.5 474.5Q238 445 272 403Q320 346 347.0 294.0Q374 242 374 193Q374 134 347.5 88.5Q321 43 276.0 17.0Q231 -9 173 -9Z" transform="translate(300 0) scale(0.92)"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="kicker">La marque — proposition</p>
+      <h1>Un monogramme, pas un ornement</h1>
+      <p class="sub">Deux lettres, dessinées puis converties en courbes. Le A reste droit, le S reste italique et prend la couleur d'accent : c'est exactement la composition du titre, où « Adem » est droit et « Souagui » en italique.</p>
+    </div>
+    <div class="toggle" role="group" aria-label="Thème">
+      <button type="button" id="th-light" aria-pressed="true">Blanc / vert</button>
+      <button type="button" id="th-dark" aria-pressed="false">Noir / orange</button>
+    </div>
+  </header>
+
+  <section class="cover">
+    <svg class="mk" width="150" height="152" aria-label="Monogramme AS"><use href="#mk"/></svg>
+    <div style="text-align:center">
+      <p class="cover__name">Adem <em>Souagui</em></p>
+      <p class="cover__role">Programmation · Ottawa</p>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate__head">
+      <span class="plate__n">01</span>
+      <h2 class="plate__title">L'échelle</h2>
+      <span class="plate__note">36 px = taille de l'en-tête</span>
+    </div>
+    <div class="stage">
+      <div class="size"><svg class="mk" width="96" height="97"><use href="#mk"/></svg><span>96</span></div>
+      <div class="size"><svg class="mk" width="48" height="49"><use href="#mk"/></svg><span>48</span></div>
+      <div class="size"><svg class="mk" width="36" height="36"><use href="#mk"/></svg><span>36</span></div>
+      <div class="size"><svg class="mk" width="22" height="22"><use href="#mk"/></svg><span>22</span></div>
+      <div class="size"><svg class="mk" width="16" height="16"><use href="#mk"/></svg><span>16</span></div>
+    </div>
+    <div class="stage stage--dark">
+      <div class="size"><svg class="mk" width="96" height="97"><use href="#mk"/></svg><span>96</span></div>
+      <div class="size"><svg class="mk" width="48" height="49"><use href="#mk"/></svg><span>48</span></div>
+      <div class="size"><svg class="mk" width="36" height="36"><use href="#mk"/></svg><span>36</span></div>
+      <div class="size"><svg class="mk" width="22" height="22"><use href="#mk"/></svg><span>22</span></div>
+      <div class="size"><svg class="mk" width="16" height="16"><use href="#mk"/></svg><span>16</span></div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate__head">
+      <span class="plate__n">02</span>
+      <h2 class="plate__title">La tuile</h2>
+      <span class="plate__note">onglet · avatar · partage</span>
+    </div>
+    <div class="stage">
+      <div class="tiles">
+        <img src="../assets/logo-tile.svg" width="64" height="64" alt="Tuile verte">
+        <img src="../assets/logo-tile.svg" width="32" height="32" alt="">
+        <img src="../assets/logo-tile.svg" width="16" height="16" alt="">
+      </div>
+    </div>
+    <div class="stage stage--dark">
+      <div class="tiles">
+        <img src="../assets/logo-tile-dark.svg" width="64" height="64" alt="Tuile orange">
+        <img src="../assets/logo-tile-dark.svg" width="32" height="32" alt="">
+        <img src="../assets/logo-tile-dark.svg" width="16" height="16" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate__head">
+      <span class="plate__n">03</span>
+      <h2 class="plate__title">Dans l'en-tête</h2>
+      <span class="plate__note">à côté du nom</span>
+    </div>
+    <div class="stage">
+      <div class="mock">
+        <svg class="mk" width="34" height="34" aria-hidden="true"><use href="#mk"/></svg>
+        <span class="mock__txt"><span class="mock__name">Adem Souagui</span><span class="mock__sub">Portfolio — 2026</span></span>
+        <span class="mock__nav">01 / 05</span>
+      </div>
+    </div>
+    <div class="stage stage--dark">
+      <div class="mock mock--dark">
+        <svg class="mk" width="34" height="34" aria-hidden="true"><use href="#mk"/></svg>
+        <span class="mock__txt"><span class="mock__name">Adem Souagui</span><span class="mock__sub">Portfolio — 2026</span></span>
+        <span class="mock__nav">01 / 05</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="note">
+      <h3>Une seule composition</h3>
+      <p>Le A droit et le S italique reprennent le titre de l'accueil. La marque ne raconte pas une autre histoire que la page : elle en est la version réduite.</p>
+    </div>
+    <div class="note">
+      <h3>Rentré, pas collé</h3>
+      <p>Le S est avancé de 0,3 cadratin sous la jambe du A. Les deux lettres se lisent comme un seul signe, sans se toucher — c'est ce qui distingue un monogramme de deux lettres posées côte à côte.</p>
+    </div>
+    <div class="note">
+      <h3>Indépendant de la police</h3>
+      <p>Les lettres sont converties en courbes : 1,4 ko, aucune dépendance à Google Fonts pour la marque, et l'onglet affiche exactement la même forme que l'en-tête.</p>
+    </div>
+  </section>
+
+  <div class="pending">
+    <p><b>Rien n'est encore installé.</b> Le monogramme ci-dessus est le fichier final. Dites oui et je le place dans l'en-tête, la favicon et l'image de partage — sans toucher au reste de la page.</p>
+  </div>
+
+</div>
+
+<script>
+  const html = document.documentElement;
+  const bL = document.getElementById('th-light');
+  const bD = document.getElementById('th-dark');
+  const set = (t) => {
+    html.dataset.theme = t;
+    bL.setAttribute('aria-pressed', String(t === 'light'));
+    bD.setAttribute('aria-pressed', String(t === 'dark'));
+  };
+  bL.addEventListener('click', () => set('light'));
+  bD.addEventListener('click', () => set('dark'));
+</script>
+</body>
+</html>

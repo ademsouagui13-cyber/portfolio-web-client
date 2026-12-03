@@ -1,111 +1,324 @@
-# Portfolio Professionnel — Adem Souagui
-### Développeur Web Client & Agent Advisor Geek Squad (Best Buy)
+# Portfolio — Adem Souagui
 
-Projet final du cours **Introduction à la programmation Web client (UA1 → UA3)**  
-Collège La Cité — Programme de Programmation Informatique (Ottawa)  
-**Étudiant :** Adem Souagui (Matricule : 2754622)  
-**Poste Actuel :** Agent Advisor — Best Buy Canada (Département Geek Squad)
+Projet final du cours **Introduction à la programmation Web client** (UA1 → UA3)
+Collège La Cité — Programmation informatique, Ottawa
+Étudiant : **Adem Souagui** (2754622)
 
 ---
 
-## 🌐 Liens de Consultation & Dépôt
+## Liens
 
-* **Site en ligne (GitHub Pages) :** [https://ademsouagui13-cyber.github.io/portfolio-web-client/](https://ademsouagui13-cyber.github.io/portfolio-web-client/)
-* **Dépôt GitHub officiel :** [https://github.com/ademsouagui13-cyber/portfolio-web-client](https://github.com/ademsouagui13-cyber/portfolio-web-client)
-
----
-
-## 🚀 Présentation & Philosophie du Portfolio
-
-Ce site vitrine a été conçu pour refléter ma double compétence unique :
-1. **Développeur Logiciel & Web Client :** Maîtrise des standards du web sans framework externe (Vanilla HTML5 / CSS3 / ES6+ JavaScript), programmation de jeux sous Unreal Engine 5 en C++, algorithmique en Python et POO en Java.
-2. **Technicien Geek Squad (Best Buy) :** Diagnostic matériel et logiciel en conditions réelles, assistance client, réinstallation d'OS et optimisation système.
-
-Le tout est propulsé par une direction artistique percutante : **Noir Obsidienne & Vert Émeraude / Mint Néon**, avec effets Glassmorphism, commutateur bilingue **FR / EN** instantané, et un **HUD de diagnostic matériel** novateur.
+- **Site en ligne (GitHub Pages)** : https://ademsouagui13-cyber.github.io/portfolio-web-client/
+- **Dépôt GitHub** : https://github.com/ademsouagui13-cyber/portfolio-web-client
 
 ---
 
-## 📂 Structure du Projet
-
-```text
-portfolio/
-├── index.html              # Page unique avec les 7 sections sémantiques et le HUD
-├── css/
-│   └── styles.css          # Feuille de styles externe (Noir & Vert Émeraude, HUD, responsive)
-├── js/
-│   ├── projets-data.js     # Données structurées des projets bilingues (FR / EN)
-│   ├── i18n.js             # Dictionnaire d'internationalisation bilingue (FR / EN)
-│   └── main.js             # Logique applicative : rendu DOM, HUD live, filtres, formulaire
-├── assets/
-│   ├── images/             # Médias et captures
-│   └── icons/              # Icônes vectorielles
-├── JOURNAL-IA.md           # Journal sincère et documenté d'utilisation de l'IA (obligatoire)
-└── README.md               # Documentation officielle du projet
-```
-
----
-
-## 📑 Les 7 Parties Obligatoires (Grille d'Évaluation)
-
-1. **En-tête & Navigation (`#header`) :**
-   Logo `<Adem.dev />`, menu de navigation fluide par ancres, commutateur bilingue `[ FR / EN ]`, basculeur de thème sombre/clair et menu hamburger compact pour appareils mobiles.
-2. **Accueil / Héros (`#accueil`) :**
-   Badge de rôle Geek Squad & La Cité, phrase d'accroche authentique, appels à l'action vers Projets, CV et Contact, métriques clés (FPS, 100% Vanilla JS) et terminal héros interactif.
-3. **À propos & CV Interactif (`#a-propos` & `#a-propos-cv`) :**
-   Présentation de mon double profil (développeur + Geek Squad), fiche signalétique, et section CV complète découpée en 3 onglets interactifs :
-   - *Expériences IT* (Agent Advisor Geek Squad Best Buy, Dépannage PC indépendant, Vente électronique).
-   - *Formations Académiques* (Collège La Cité, Licence Science et Technologie, Baccalauréat Mathématiques).
-   - *Langues* (Français, Anglais, Arabe, Kabyle) avec jauges de maîtrise stylisées.
-4. **Compétences (`#competences`) :**
-   8 cartes de savoir-faire techniques stylisées : HTML5 sémantique, CSS3 Glassmorphism, JavaScript ES6+, Diagnostic PC & Geek Squad, C++ / Unreal Engine 5, Python / IA, Java / POO, Git & GitHub Pages.
-5. **Projets (`#projets`) :**
-   Générés dynamiquement en JavaScript à partir de `projets-data.js`. Filtrage par onglets (*Tous*, *Web Client*, *Python & Java*, *Jeux Vidéo & C++*) et barre de recherche instantanée en temps réel (titres, descriptions et technologies).
-6. **Contact (`#contact`) :**
-   Courriel direct `ademsouagui13@gmail.com` avec bouton rapide de copie dans le presse-papier, numéro de téléphone direct, et formulaire accessible avec validation client en direct (`event.preventDefault()`, regex email, compteur de caractères et mémorisation du brouillon dans `localStorage`).
-7. **Pied de page (`footer`) :**
-   Année dynamique, crédits techniques et mentions de conformité W3C sans frameworks tiers.
-
----
-
-## ⚡ Les Fonctionnalités "Du Jamais Vu" (Innovations Développeur)
-
-* **Projet Phare Interactif — Geek Squad® Diagnostic & Certification Bench :**
-  Directement accessible depuis la section **Projets** via le bouton *« ⚡ Tester la démo en direct »*, cette station automatisée conçue aux couleurs Geek Squad (Noir & Orange `#ff5500`) effectue un audit matériel et navigateur en direct :
-  1. *GPU & WebGL* : Analyse de l'accélération graphique et résolution réelle.
-  2. *CPU & Mémoire* : Audit des cœurs processeur et de la RAM.
-  3. *DOM & Intégrité* : Contrôle du DOM (zéro fuite mémoire).
-  4. *Jauge Tachymétrique & Certification* : Animation de la jauge SVG jusqu'à 99.8% avec certificat officiel signé par Adem Souagui.
-* **Bilinguisme Instantané (FR / EN) :**
-  Bascule immédiate de tous les textes, boutons, formulaires et projets du site sans aucun rechargement de page, avec persistance dans le `localStorage`.
-
----
-
-## 💻 Comment Cloner et Tester en Local
+## Comment ouvrir le projet en local
 
 ```bash
-# 1. Cloner le dépôt
 git clone https://github.com/ademsouagui13-cyber/portfolio-web-client.git
 cd portfolio-web-client
+```
 
-# 2. Ouvrir le site sous Windows
-start index.html
+Puis ouvrir `index.html` dans le navigateur. Aucune installation, aucun build,
+aucune dépendance : le site est du HTML, du CSS et du JavaScript natifs.
+
+Tous les chemins sont **relatifs** (`css/styles.css`, `js/main.js`,
+`projects/...`) pour que le site fonctionne aussi bien en local qu'en ligne sur
+GitHub Pages.
+
+### Activer l'envoi du formulaire de contact
+
+Le formulaire a besoin d'une clé pour envoyer réellement un courriel.
+
+1. Ouvrir https://web3forms.com
+2. Saisir `ademsouagui13@gmail.com`, valider
+3. Recopier la clé reçue par courriel dans `accessKey`, dans
+   `js/contact-config.js`
+
+Tant que la clé est vide, le formulaire n'envoie rien : il ouvre un courriel
+déjà rempli. Le site ne casse jamais, mais rien n'arrive automatiquement.
+
+---
+
+## Structure
+
+```text
+portfolio-web-client/
+├── index.html              page unique, 5 sections + pied de page
+├── css/
+│   └── styles.css          feuille de styles externe (variables, grid, responsive)
+├── js/
+│   ├── i18n.js             dictionnaire bilingue FR / EN
+│   ├── contact-config.js   clé d'envoi du formulaire (seul fichier à toucher)
+│   ├── projets-data.js     données des projets (tableau d'objets)
+│   ├── competences-data.js données des compétences (domaines, niveaux, contextes)
+│   └── main.js             logique : DOM, filtres, formulaire, modales, thème
+├── assets/
+│   ├── CV_Adem.pdf         CV téléchargeable
+│   └── images/             portrait
+├── logo/
+│   └── index.html          quatre pistes de logo, à valider avant installation
+├── projects/               démos autonomes (calculatrice, snake, dominos)
+├── JOURNAL-IA.md           journal d'usage de l'IA
+└── README.md               ce fichier
 ```
 
 ---
 
-## 🎤 Guide de Soutenance Orale (5 à 8 minutes)
+## Les sections du site
 
-1. **Parcours du site (1 min 30) :**
-   - Ouvrir le site sur GitHub Pages.
-   - Présenter la palette Noir & Vert Émeraude et le concept d'interface hybride Dev / Geek Squad.
-   - Démontrer la réactivité sur mobile (menu hamburger) et cliquer sur `[ FR / EN ]` pour montrer le bilinguisme instantané.
-2. **Démonstration Fonctionnelle (2 min 30) :**
-   - **Section CV :** Montrer les onglets *Expériences*, *Formations* et *Langues* (mettre en valeur le rôle Geek Squad).
-   - **Section Projets :** Filtrer par catégorie et taper un mot-clé dans la barre de recherche.
-   - **Section Contact :** Démontrer la validation en direct sans rechargement (`event.preventDefault()`) et le bouton "Copier l'email".
-   - **Le clou du spectacle (HUD) :** Appuyer sur la touche **T** pour ouvrir le HUD, montrer le calcul des FPS en temps réel et basculer l'accent de couleur en direct.
-3. **Explication du Code (2 min) :**
-   - `main.js` : pointer `initGeekSquadHud()` (lignes du `requestAnimationFrame`), `definirLangue()` et `initContactForm()`.
-   - `styles.css` : pointer le bloc `:root` et les variables de couleur modulaires.
-4. **Conclusion & IA (1 min) :**
-   - Résumer `JOURNAL-IA.md` : expliquer comment l'outil a aidé à cadrer l'architecture et les regex, tandis que vous maîtrisez, expliquez et défendez chaque ligne du résultat final.
+| # | Section | Ancre | Contenu |
+|---|---------|-------|---------|
+| — | En-tête | — | Panneau flottant : marque, nom, menu 5 liens, compteur de section, sélecteur FR/EN, thème, sommaire mobile |
+| 1 | Accueil | `#accueil` | Nom, rôle, accroche, deux appels à l'action, lien CV, fiche technique, portrait |
+| 2 | À propos | `#a-propos` | Deux paragraphes + ce que je cherche, formation, expérience, langues |
+| 3 | Compétences | `#competences` | 5 domaines, 20 savoir-faire : niveau sur 4 crans + contexte d'usage |
+| 4 | Projets | `#projets` | Vitrine des 3 démos, puis 8 projets, filtres, recherche, accordéon |
+| 5 | Contact | `#contact` | Courriel, LinkedIn, GitHub, CV, formulaire validé en JS |
+| — | Pied de page | — | Nom, mentions, liens, année dynamique |
+
+---
+
+## Ce qui est fait
+
+**HTML**
+- Balises sémantiques : `header`, `nav`, `main`, `section`, `article`, `figure`, `footer`.
+- Un seul `h1`, hiérarchie de titres continue (`h2` par section, `h3` par carte).
+- Formulaire avec `label for`, `required`, `aria-required`, `aria-describedby`.
+- `aria-expanded` sur le menu mobile et sur les lignes de projet, `aria-live` sur les messages du formulaire.
+- Lien d'évitement (« Aller au contenu ») pour la navigation au clavier.
+
+**CSS**
+- Feuille externe unique, variables `:root`, thème clair et sombre.
+- CSS Grid pour la mise en page, `clamp()` pour la typographie fluide.
+- Base mobile first, puis enrichissements à 400, 560, 700, 860, 1024 et 1120 px.
+  Le hero reste sur une colonne jusqu'à 860 px : sur une tablette en portrait,
+  deux colonnes serraient trop le nom contre le portrait.
+- Thème clair blanc/vert, thème sombre noir/orange. Boutons tactiles de 44 px minimum et champs de 16 px.
+- **Fond vivant** sur cinq couches : quatre aurores en dégradés radiaux qui
+  dérivent (26 à 48 s), grille technique masquée en radial, courbes de signal en
+  tirets, halo qui suit le curseur et grain de papier en SVG inline. Aucune
+  boucle Canvas, aucune image téléchargée.
+- Les sections sont semi-transparentes (`color-mix`, variable `--veil`) : le fond
+  reste visible sur toute la page, pas seulement dans l'accueil.
+- Le fond tourne **en permanence** : il n'y a pas de bouton dans la barre. La
+  préférence système `prefers-reduced-motion` l'arrête, et la palette de
+  commandes propose de le couper à la main. Il se met en veille quand l'onglet
+  est masqué. Version allégée sous 700 px.
+- Le halo du curseur est volontairement **petit** : 150 px de rayon, décroissance
+  rapide. C'est une tache de lumière, pas un projecteur.
+- Le **grain scintille** : six positions par seconde, quatre pixels d'amplitude.
+  La texture est vivante sans jamais clignoter.
+- Une **vague de lumière** traverse la page en 58 s — un dégradé à sept arrêts
+  plutôt qu'un `filter: blur()` plein écran, pour le même résultat à l'œil sans
+  le coût.
+- Le hero a un **léger relief** : le texte et le portrait glissent de six pixels
+  en sens opposés quand la souris traverse l'écran. La propriété `translate` est
+  utilisée séparément de `transform` pour ne pas écraser l'animation d'entrée.
+- **En-tête flottant** : détaché du bord, avec deux équerres de repérage aux
+  angles, une ombre portée et un fond translucide flouté. Il se contracte au
+  défilement et le nom s'efface pour ne garder que la marque.
+- Indicateur de navigation **magnétique** : une barre qui glisse vers le lien
+  actif, suit le survol, puis revient — positionnée par mesure réelle, pas par
+  un pourcentage.
+- **Compteur de section** (`03 / 05`) mis à jour par `IntersectionObserver`.
+- Sommaire mobile **typographique** : grands titres serif numérotés, entrée en
+  cascade, panneau opaque sous le panneau flottant.
+- **Marque actuelle** : A romain + S italique dans un carré filaire, en Instrument
+  Serif — la même composition que le titre du hero (« Adem » romain, « Souagui »
+  italique). La favicon reprend le même dessin. Quatre pistes de remplacement
+  sont proposées dans `logo/index.html` ; **l'en-tête n'est pas modifié** tant
+  qu'aucune n'est approuvée.
+- **Portrait** : tirage couleur sur papier crème, filet décalé, lueur chaude en
+  `box-shadow` (une ombre ne crée jamais de défilement horizontal, contrairement
+  à un pseudo-élément en `inset` négatif). En sombre, un vignettage interne
+  empêche le mur clair de la photo de « flasher » sur le noir.
+- États `:hover`, `:focus-visible`, `:focus-within` visibles partout.
+- `@media (prefers-reduced-motion: reduce)` : toutes les animations sont coupées.
+
+**JavaScript**
+- Projets générés dans le DOM depuis `PROJETS_DATA` (tableau d'objets).
+- **Compétences générées depuis `COMPETENCES_DATA`** : une seule source de
+  vérité, deux langues, cinq domaines et vingt savoir-faire. Chaque savoir-faire
+  porte un niveau de 1 à 4 (rendu en quatre crans, jamais en pourcentage) et un
+  contexte d'usage — cours, travail, projet personnel. `NIVEAUX` et `CONTEXTES`
+  fournissent les libellés, donc traduire la section ne demande pas de retoucher
+  le HTML.
+- Filtres par catégorie générés automatiquement d'après les données.
+- Recherche en direct sur titre, description et technologies.
+- Formulaire : `preventDefault()`, validation champ par champ, messages d'erreur dans la page, compteur de caractères, brouillon dans `localStorage`.
+- **Envoi réel du formulaire.** Le site est statique, il n'a donc pas de serveur
+  pour poster un message. Le formulaire envoie un POST à Web3Forms, qui réexpédie
+  le contenu dans la boîte du portfolio. La clé vit dans `js/contact-config.js`,
+  un fichier séparé : c'est le seul endroit à modifier pour changer d'adresse ou
+  de service. Trois issues sont gérées explicitement — envoyé, service en échec,
+  clé absente — et dans les deux derniers cas le texte saisi est conservé et un
+  lien `mailto:` déjà rempli est proposé. Le bouton se verrouille pendant
+  l'aller-retour (un double clic ne produit qu'une requête) et un
+  `AbortController` coupe au bout de 18 s au lieu de laisser tourner.
+- Thème et langue mémorisés dans `localStorage`.
+- `IntersectionObserver` pour le lien de navigation actif, pour l'apparition des
+  blocs (`data-reveal`) et pour les compteurs animés du hero.
+- Le parallaxe du fond et le halo du curseur passent par un seul
+  `requestAnimationFrame` en attente : rien ne s'empile pendant le défilement.
+- L'indicateur de navigation est repositionné au changement de langue, au
+  redimensionnement et à chaque changement de section : sa largeur dépend du
+  texte, donc elle se mesure.
+- Deux modales accessibles : fermeture par `Échap`, clic sur le fond ou bouton, focus piégé dans la boîte de dialogue, focus rendu à l'élément d'origine.
+- **Palette de commandes** (`Ctrl+K` / `⌘K`, ou `/` hors d'un champ) : une seule
+  surface pour les cinq sections, les huit projets et dix actions — thème,
+  langue, CV, copie du courriel, diagnostic, GitHub, LinkedIn, pause du fond,
+  retour en haut. Recherche par sous-séquence avec normalisation des accents
+  (« citeflux », « competences » et « resume » tombent juste), navigation
+  complète au clavier, focus piégé, `aria-activedescendant` et état vide qui
+  propose des pistes. Choisir un projet réinitialise les filtres, défile jusqu'à
+  sa ligne et l'ouvre.
+
+---
+
+## Envoi du formulaire de contact
+
+Le site est statique (GitHub Pages), donc il n'y a pas de serveur à moi pour
+recevoir les messages. Le formulaire envoie le contenu à **FormSubmit.co** :
+un service gratuit qui reçoit la requête et la transforme en courriel. Aucun
+compte, aucune base de données, aucune cléAPI dans le code.
+
+**Activation (à faire une seule fois)** : FormSubmit envoie un courriel avec un
+lien « Activate Form » la première fois qu'on utilise une adresse. Tant que le
+lien n'est pas cliqué, les messages ne sont pas transmis. **La réception réelle
+à `ademsouagui13@gmail.com` reste à confirmer** : le service a renvoyé une erreur
+lors des essais précédents. Le site propose un courriel pré-rempli si l'envoi échoue.
+
+**Ce que fait le JavaScript** (`initFormulaire()`) :
+
+1. Validation locale : nom ≥ 2 caractères, courriel valide, message ≥ 10 caractères.
+2. `fetch` en POST vers `https://formsubmit.co/ajax/<mon adresse courriel>`,
+   en JSON. Le champ `_replyto` reçoit l'adresse du visiteur : répondre au
+   courriel répond directement à la personne.
+3. Lecture du **corps JSON** de la réponse, pas seulement du code HTTP.
+   FormSubmit peut renvoyer `200` avec `{"success":"false"}` — une chaîne de
+   caractères, pas un booléen — quand le formulaire n'est pas activé. Un simple
+   `if (response.ok)` afficherait « message envoyé » à tort.
+4. Si ça échoue, aucun message n'est perdu : un lien `mailto:` s'ouvre avec le
+   nom, l'adresse et le texte déjà remplis.
+5. Un champ invisible (piège à robots) est ajouté au formulaire. S'il est
+   rempli, l'envoi est ignoré silencieusement.
+
+À l'oral : c'est le seul endroit du projet qui dépasse le HTML/CSS/JS client.
+Le service tiers remplace le serveur que je n'ai pas.
+
+---
+
+## Le CV
+
+Le CV n'est plus une version imprimable de la page : c'est **un vrai fichier
+PDF** (`assets/CV_Adem.pdf`), téléchargeable depuis deux endroits — un lien
+typographique discret sous les appels à l'action du hero, et une ligne « CV »
+dans la liste des liens de contact. L'attribut `download` propose un nom de
+fichier propre (`CV_Adem_Souagui.pdf`) au lieu de `CV_Adem.pdf`.
+
+La feuille `@media print` a été retirée avec le bouton qui la déclenchait : un
+CV tenu à jour dans un fichier vaut mieux qu'une page qui change de forme à
+l'impression, et le rendu papier n'était jamais tout à fait le même d'un
+navigateur à l'autre.
+
+---
+
+## Bonus implémentés
+
+- Bilingue **FR / EN** sans rechargement (`data-i18n` + dictionnaire).
+- Mode **clair / sombre** avec détection de la préférence système.
+- **Filtre** de projets + **recherche** instantanée.
+- **Accordéon** : chaque projet déplie sa fiche technique.
+- **Outils intégrés** : diagnostic navigateur (WebGL, CPU, FPS, stockage) et trois démos jouables (calculatrice, snake, dominos).
+- Jauge de progression de lecture intégrée au bord bas du panneau d'en-tête, horloge locale d'Ottawa et retour en haut.
+- **Vitrine** en tête de la section Projets : une légende courte (« En direct —
+  trois démos jouables, sans rien installer ») puis les trois vignettes, chacune
+  avec son lien direct. Elle remplace l'ancien titre « Le labo — à tester », que
+  personne ne comprenait.
+- Compteurs calculés depuis les projets réels ; pas de statistiques d'expérience inventées.
+- Menu mobile refermé par Échap, clic extérieur ou choix d'une section ; menu masqué exclu de la tabulation.
+
+---
+
+## Les trois démos jouables
+
+Elles vivent dans `projects/` et s'ouvrent dans un onglet séparé. Elles gardent
+leur habillage papier, leurs filets fins et leur accent bleu. Le changement de
+thèmes blanc/vert et noir/orange concerne le portfolio principal ; les démos
+restent autonomes avec leur propre CSS et JavaScript.
+
+**Calculatrice** (`projects/calculatrice/`)
+Elle est présentée comme une fiche technique imprimée : le ruban de calcul
+sort par le haut de la machine et chaque ligne conserve l'expression et son
+résultat. Quatre variables suffisent à décrire l'état : valeur affichée,
+opérande précédente, opérateur en attente, indicateur de remise à zéro. Le
+ruban garde les derniers calculs et survit au rechargement grâce à
+`localStorage`. Contrôle clavier complet.
+
+**Snake** (`projects/snake-game/`)
+Le plateau est du papier millimétré. La logique avance par pas fixes, le rendu
+suit `requestAnimationFrame`, et un accumulateur de temps fait le lien. Le
+serpent ne ralentit pas si la machine rame, et il ne saute pas de case sur une
+machine rapide. La grille est dessinée **une seule fois** dans un canvas hors
+écran, puis recopiée à chaque image : on ne redessine que le serpent et la
+nourriture. Les directions passent par une file d'attente de deux entrées, pour
+que deux flèches pressées dans le même pas ne s'annulent pas. Trois vitesses
+de départ, niveau qui monte tous les cinq points de nourriture, record
+conservé, pause, pavé tactile sur mobile.
+
+**Dominos** (`projects/dominos/`)
+Adaptation web de mon projet Python : le joueur affronte un adversaire qui
+utilise une heuristique — il évalue chaque tuile jouable selon le nombre de
+points qu'elle matcherait, et la pose qui maximise son gain. Le journal de
+partie retrace chaque coup.
+
+---
+
+## Ce que je dois pouvoir expliquer à l'oral
+
+1. **Le rendu des projets** — `js/main.js`, fonctions `rendreProjets()` et
+   `projetsVisibles()`. Les cartes ne sont pas écrites dans le HTML : elles sont
+   construites à partir du tableau `PROJETS_DATA` (`js/projets-data.js`), puis
+   injectées avec `innerHTML` après passage par `esc()`.
+2. **La validation du formulaire** — `initFormulaire()`. `e.preventDefault()`
+   bloque l'envoi, trois fonctions valident les champs, `marquer()` ajoute la
+   classe `is-invalid` et écrit le message dans le `span` prévu.
+3. **Le changement de langue** — `appliquerLangue()`. On parcourt tous les
+   éléments `[data-i18n]`, on lit la clé, on remplace le texte. Si la clé manque,
+   le français du HTML reste en place.
+4. **Le menu mobile** — `initNav()`. Une classe `is-open` sur le `nav`, plus
+   `aria-expanded` mis à jour pour les lecteurs d'écran.
+5. **Le thème** — `initTheme()`. Un attribut `data-theme` sur `<html>` et des
+   variables CSS redéfinies : aucune classe à ajouter sur chaque élément.
+6. **La boucle du snake** — `boucle()` dans `projects/snake-game/index.html`.
+   Un accumulateur de temps sépare la logique du rendu : `while (accumulateur
+   >= intervalle) { pas(); accumulateur -= intervalle; }`.
+7. **La file de directions** — `tourner()`. On compare la nouvelle direction au
+   dernier sens *prévu*, pas au sens courant, sinon deux flèches rapides peuvent
+   provoquer un demi-tour et une collision avec soi-même.
+8. **Les compétences** — `rendreCompetences()`. Un `map()` sur
+   `COMPETENCES_DATA` produit cinq blocs ; `jauge()` transforme un niveau 1–4 en
+   quatre `<i>`, dont les premiers reçoivent la classe `on`. Aucun pourcentage
+   n'est calculé, donc aucun n'est faux.
+
+---
+
+## La marque
+
+Le monogramme actuel (A romain, S italique dans un carré filaire) tient dans
+l'en-tête, mais il est discret. Quatre pistes de remplacement sont présentées
+dans **`logo/index.html`** : monogramme bicolore, tuile pleine, A courbe et S
+continu. La page montre chaque piste à 96, 48, 36 et 22 px, dans un faux
+en-tête, en thème clair et en thème sombre — parce qu'une marque se juge à sa
+taille d'usage, pas agrandie.
+
+Tant qu'aucune piste n'est choisie, **l'en-tête n'est pas modifié**.
+
+---
+
+## Crédits
+
+Police d'affichage : Instrument Serif. Texte : Inter. Métadonnées : JetBrains Mono.
+Toutes via Google Fonts. Aucun framework CSS ou JavaScript.

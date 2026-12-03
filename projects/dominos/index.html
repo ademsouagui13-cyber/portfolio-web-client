@@ -6,33 +6,35 @@
   <title>Dominos Arcade &amp; IA &bull; Adem Souagui</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #0b0f19;
-      --bg-card: #151d2f;
-      --bg-board: #080d16;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --green: #10b981;
-      --red: #f87171;
-      --tile-bg: #1e293b;
-      --tile-border: #334155;
-      --pip: #f8fafc;
+      --f-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      --bg-page: #E9E5DB;
+      --bg-card: #F5F3EE;
+      --bg-board: #EFEBE2;
+      --border-subtle: #DCD7CB;
+      --text-main: #17150F;
+      --text-muted: #6E6759;
+      --accent: #1D4ED8;
+      --accent-hover: #1A43BC;
+      --green: #14743F;
+      --red: #B3261E;
+      --tile-bg: #FBFAF6;
+      --tile-border: #CFC9BA;
+      --pip: #17150F;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: var(--f-sans);
     }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #162036 0%, #070b12 100%);
+      background: var(--bg-page);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -59,16 +61,16 @@
       font-size: 0.85rem;
       font-weight: 600;
       padding: 0.45rem 0.9rem;
-      border-radius: 8px;
+      border-radius: 0;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.03);
-      transition: all 0.2s ease;
+      background: rgba(23, 21, 15, 0.03);
+      transition: background 120ms ease, border-color 120ms ease;
     }
 
     .back-btn:hover {
       color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(23, 21, 15, 0.22);
+      background: rgba(23, 21, 15, 0.07);
       transform: translateX(-2px);
     }
 
@@ -76,10 +78,10 @@
       font-size: 0.75rem;
       font-weight: 600;
       color: var(--accent);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: rgba(29, 78, 216, 0.10);
+      border: 1px solid rgba(29, 78, 216, 0.28);
       padding: 0.3rem 0.75rem;
-      border-radius: 20px;
+      border-radius: 0;
     }
 
     .game-shell {
@@ -87,9 +89,8 @@
       max-width: 960px;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 20px;
+      border-radius: 0;
       padding: 1.5rem;
-      box-shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.6);
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
@@ -107,7 +108,7 @@
 
     .game-title-block h1 {
       font-size: 1.25rem;
-      font-weight: 800;
+      font-weight: 600;
     }
 
     .game-title-block p {
@@ -125,19 +126,18 @@
     .btn {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(23, 21, 15, 0.06);
       color: var(--text-main);
       font-size: 0.82rem;
       font-weight: 600;
       padding: 0.5rem 1rem;
-      border-radius: 8px;
+      border-radius: 0;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
     }
 
     .btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.12);
-      transform: translateY(-1px);
+      background: rgba(23, 21, 15, 0.12);
     }
 
     .btn:disabled {
@@ -147,7 +147,7 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #0b0f19;
+      color: #FBFAF6;
       border-color: transparent;
       font-weight: 700;
     }
@@ -157,13 +157,13 @@
     }
 
     .btn-draw {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.35);
-      color: #34d399;
+      background: rgba(20, 116, 63, 0.12);
+      border-color: rgba(20, 116, 63, 0.4);
+      color: #14743F;
     }
 
     .btn-draw:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.24);
+      background: rgba(20, 116, 63, 0.2);
     }
 
     .scoreboard {
@@ -173,9 +173,9 @@
     }
 
     .score-card {
-      background: rgba(8, 13, 22, 0.65);
+      background: var(--bg-board);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
+      border-radius: 0;
       padding: 0.75rem 1rem;
       display: flex;
       align-items: center;
@@ -184,7 +184,7 @@
 
     .score-card.active-turn {
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.2);
     }
 
     .score-label {
@@ -205,14 +205,14 @@
 
     .score-num {
       font-size: 1.5rem;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--text-main);
     }
 
     .board-area {
       background: var(--bg-board);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
+      border-radius: 0;
       padding: 1.25rem;
       display: flex;
       flex-direction: column;
@@ -221,6 +221,7 @@
     }
 
     .zone-label {
+      font-family: var(--f-mono);
       font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
@@ -241,9 +242,9 @@
     .tile-back {
       width: 38px;
       height: 22px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 2px;
+      background: #17150F;
+      border: 1px solid #17150F;
     }
 
     .board-chain {
@@ -254,8 +255,8 @@
       gap: 0.45rem;
       padding: 1.25rem 0.5rem;
       min-height: 92px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.06);
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      border-top: 1px dashed rgba(23, 21, 15, 0.06);
+      border-bottom: 1px dashed rgba(23, 21, 15, 0.06);
     }
 
     .domino-tile {
@@ -263,26 +264,24 @@
       align-items: center;
       background: var(--tile-bg);
       border: 1.5px solid var(--tile-border);
-      border-radius: 8px;
+      border-radius: 3px;
       padding: 5px;
       gap: 5px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .domino-tile.double-tile {
-      border-color: rgba(245, 158, 11, 0.45);
+      border-color: rgba(29, 78, 216, 0.42);
     }
 
     .domino-tile.playable {
       cursor: pointer;
       border-color: var(--green);
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+      border-width: 2px;
     }
 
     .domino-tile.playable:hover {
-      transform: translateY(-4px) scale(1.04);
-      box-shadow: 0 8px 18px rgba(16, 185, 129, 0.45);
+      transform: translateY(-2px);
     }
 
     .domino-tile.unplayable {
@@ -292,7 +291,7 @@
     .tile-divider {
       width: 1.5px;
       height: 28px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(23, 21, 15, 0.18);
       border-radius: 2px;
     }
 
@@ -318,9 +317,9 @@
     }
 
     .player-hand-box {
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(23, 21, 15, 0.02);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
+      border-radius: 0;
       padding: 1rem;
       display: flex;
       flex-direction: column;
@@ -343,9 +342,9 @@
     }
 
     .log-panel {
-      background: rgba(8, 13, 22, 0.6);
+      background: var(--bg-board);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
+      border-radius: 0;
       padding: 0.9rem 1rem;
     }
 
@@ -362,19 +361,19 @@
 
     .log-item {
       padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.03);
+      border-radius: 0;
+      background: rgba(23, 21, 15, 0.03);
       border-left: 2px solid var(--border-subtle);
     }
 
-    .log-item.player { border-left-color: #3b82f6; color: #e2e8f0; }
+    .log-item.player { border-left-color: #3b82f6; color: var(--text-main); }
     .log-item.ai { border-left-color: var(--accent); }
-    .log-item.win { border-left-color: var(--green); color: #34d399; font-weight: 600; }
+    .log-item.win { border-left-color: var(--green); color: var(--green); font-weight: 600; }
 
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 11, 18, 0.82);
+      background: rgba(23, 21, 15, 0.55);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -389,18 +388,17 @@
 
     .modal-box {
       background: var(--bg-card);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      border-radius: 16px;
+      border: 1px solid var(--ink, #17150F);
+      border-radius: 0;
       padding: 2rem;
       max-width: 380px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
     }
 
     .modal-box h2 {
       font-size: 1.4rem;
-      font-weight: 800;
+      font-weight: 600;
       color: var(--accent-hover);
       margin-bottom: 0.75rem;
     }

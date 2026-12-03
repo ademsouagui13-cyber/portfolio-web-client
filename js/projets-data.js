@@ -1,177 +1,172 @@
-/**
- * ============================================================================
- * PROJETS-DATA.JS — Données des projets d'Adem Souagui
- * Tous les dépôts pointent vers github.com/ademsouagui13-cyber
- * ============================================================================
- */
+/* ============================================================================
+   PROJETS-DATA.JS
+   Source de données unique de la section Projets.
+   Le HTML des cartes n'est pas écrit à la main : tout est généré par main.js
+   à partir de ce tableau d'objets (UA3 — DOM).
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   CATÉGORIES
+   L'onglet "Création" est volontairement désactivé tant que les projets
+   correspondants ne sont pas renseignés : un onglet vide nuirait au site.
+   Pour l'activer, décommenter la ligne et ajouter les projets plus bas.
+   ---------------------------------------------------------------------------- */
+const CATEGORIES = [
+  { id: 'all',      fr: 'Tous',        en: 'All' },
+  { id: 'web',      fr: 'Web client',  en: 'Client web' },
+  { id: 'logiciel', fr: 'Logiciel',    en: 'Software' },
+  { id: 'gamedev',  fr: 'Jeu vidéo',   en: 'Game dev' }
+  // { id: 'creation', fr: 'Création', en: 'Creative' }
+];
 
 const PROJETS_DATA = [
+
+  /* ---------------------------------------------------------------- WEB ---- */
   {
-    id: "calculatrice-web",
-    titre_fr: "Calculatrice Interactive & Réactive",
-    titre_en: "Interactive & Responsive Calculator",
-    categorie: "web",
-    nomCategorie_fr: "Web Client",
-    nomCategorie_en: "Client Web",
-    annee: "2026",
-    description_fr: "Application de calculatrice interactive en JavaScript pur (ES6+). Prend en charge les opérations arithmétiques chaînées, le contrôle complet au clavier, la précision flottante et les calculs de racines/inverses.",
-    description_en: "Interactive calculator application built with native JavaScript (ES6+). Supports chained arithmetic operations, full physical keyboard controls, floating-point precision, and square root/inverse functions.",
-    technologies: ["JavaScript ES6+", "DOM Events", "CSS Grid", "Clavier physique", "Accessibilité"],
-    lienDemo: "projects/calculatrice/index.html",
-    lienGithub: "https://github.com/ademsouagui13-cyber/portfolio-web-client/tree/main/projects/calculatrice",
-    estOutilInteractif: false,
-    statut_fr: "Démo en direct",
-    statut_en: "Live Demo",
-    architecture_fr: "Machine à états unifiée gérant le buffer d'entrée, les priorités opératoires et le formatage des nombres.",
-    architecture_en: "Unified state machine managing input buffers, operator precedence, and number formatting.",
-    defi_fr: "Éliminer les artefacts d'arrondis IEEE 754 et garantir une réactivité instantanée aux frappes clavier.",
-    defi_en: "Mitigating IEEE 754 floating-point rounding quirks and ensuring instant keyboard keystroke dispatching."
+    id: 'calculatrice',
+    cat: 'web',
+    annee: '2026',
+    titre_fr: 'Calculatrice interactive',
+    titre_en: 'Interactive calculator',
+    desc_fr: "Calculatrice en JavaScript natif : opérations chaînées, contrôle complet au clavier, gestion des décimales et fonctions racine carrée et inverse.",
+    desc_en: 'Calculator built in native JavaScript: chained operations, full keyboard control, decimal handling, square root and inverse functions.',
+    tech: ['JavaScript ES6+', 'DOM Events', 'CSS Grid', 'Clavier'],
+    demo: 'projects/calculatrice/index.html',
+    github: 'https://github.com/ademsouagui13-cyber/portfolio-web-client/tree/main/projects/calculatrice',
+    statut_fr: 'Démo en direct',
+    statut_en: 'Live demo'
   },
   {
-    id: "snake-game",
-    titre_fr: "Mini-Jeu Snake Arcade 2D",
-    titre_en: "Arcade Snake 2D Mini-Game",
-    categorie: "gamedev",
-    nomCategorie_fr: "Jeux Vidéo & C++",
-    nomCategorie_en: "Video Games & C++",
-    annee: "2026",
-    description_fr: "Jeu d'arcade classique revisité en pur JavaScript et Canvas 2D. Boucle de jeu fluide, détection de collisions sur grille, vitesse adaptative, contrôles clavier/tactiles et meilleur score sauvegardé.",
-    description_en: "Classic arcade game recreated with native JavaScript and 2D Canvas. Smooth tick loop, grid collision detection, adaptive speed curve, keyboard/touch controls, and persistent high score.",
-    technologies: ["Canvas 2D", "JavaScript ES6+", "Game Loop", "Web Audio API", "localStorage"],
-    lienDemo: "projects/snake-game/index.html",
-    lienGithub: "https://github.com/ademsouagui13-cyber/portfolio-web-client/tree/main/projects/snake-game",
-    estOutilInteractif: false,
-    statut_fr: "Jouable en direct",
-    statut_en: "Playable Live",
-    architecture_fr: "Moteur de boucle cadencé par horloge discrète, matrice de grille 20x20 et synthèse sonore via Web Audio API.",
-    architecture_en: "Discrete tick game engine, 20x20 grid array state management, and audio synthesis via Web Audio API.",
-    defi_fr: "Empêcher le retournement illégal à 180° sur des frappes rapides et assurer une fluidité constante sur mobile.",
-    defi_en: "Preventing illegal 180° self-reversals during rapid double-key inputs and ensuring fluid mobile responsiveness."
+    id: 'portfolio',
+    cat: 'web',
+    annee: '2026',
+    titre_fr: 'Ce portfolio',
+    titre_en: 'This portfolio',
+    desc_fr: "Le site que vous lisez. HTML, CSS et JavaScript écrits à la main, sans framework : projets générés depuis un tableau d'objets, filtres, recherche, validation de formulaire et thème clair/sombre.",
+    desc_en: 'The site you are reading. Hand-written HTML, CSS and JavaScript, no framework: projects rendered from a data array, filters, search, form validation and light/dark theme.',
+    tech: ['HTML5', 'CSS3', 'JavaScript ES6+', 'DOM', 'localStorage'],
+    github: 'https://github.com/ademsouagui13-cyber/portfolio-web-client',
+    statut_fr: 'Projet final UA3',
+    statut_en: 'Final UA3 project'
   },
   {
-    id: "dominos-game-ai",
-    titre_fr: "Dominos Game & Intelligence Artificielle",
-    titre_en: "Dominoes Game & Artificial Intelligence",
-    categorie: "logiciel",
-    nomCategorie_fr: "Python & Logiciel",
-    nomCategorie_en: "Python & Software",
-    annee: "2026",
-    description_fr: "Jeu complet de dominos développé en Python (moteur, IA adverse à 4 niveaux et tests unitaires) accompagné d'une version web interactive jouable directement dans votre navigateur.",
-    description_en: "Complete dominoes game engineered in Python (core engine, 4-level heuristic AI, and unit tests) paired with an interactive browser-playable web edition.",
-    technologies: ["Python 3", "Algorithmique IA", "Unit Tests", "JavaScript ES6+", "MVC"],
-    lienDemo: "projects/dominos/index.html",
-    lienGithub: "https://github.com/ademsouagui13-cyber/dominos-game",
-    estOutilInteractif: false,
-    statut_fr: "Jouable & Code Python",
-    statut_en: "Playable & Python Code",
-    architecture_fr: "Séparation nette entre la logique de plateau, la validation des coups légaux, l'heuristique IA et les interfaces Python/Web.",
-    architecture_en: "Clean separation between board state logic, legal move validation, AI heuristic scoring, and Python/Web interfaces.",
-    defi_fr: "Garantir la validité des extrémités du plateau et la stratégie de blocage de l'IA sans erreur d'orientation des doubles.",
-    defi_en: "Guaranteeing valid open board ends and blocking AI decisions without double-tile orientation bugs."
+    id: 'club-photo',
+    cat: 'web',
+    annee: '2026',
+    titre_fr: 'Club photo La Cité',
+    titre_en: 'La Cité photo club',
+    desc_fr: "Site multipage réalisé en laboratoire : structure HTML5 sémantique, formulaire d'inscription accessible et page de confirmation.",
+    desc_en: 'Multi-page lab project: semantic HTML5 structure, accessible registration form and confirmation page.',
+    tech: ['HTML5 sémantique', 'Formulaires', 'Accessibilité'],
+    github: 'https://github.com/ademsouagui13-cyber/club-photo-web-lacite',
+    statut_fr: 'Laboratoire',
+    statut_en: 'Lab'
+  },
+
+  /* ----------------------------------------------------------- LOGICIEL ---- */
+  {
+    id: 'dominos',
+    cat: 'logiciel',
+    annee: '2026',
+    titre_fr: 'Dominos et IA adverse',
+    titre_en: 'Dominoes and opponent AI',
+    desc_fr: "Moteur de dominos en Python avec une IA à quatre niveaux et des tests unitaires, accompagné d'une version jouable dans le navigateur.",
+    desc_en: 'Dominoes engine in Python with a four-level AI and unit tests, plus a browser-playable version.',
+    tech: ['Python 3', 'Algorithmique', 'unittest', 'JavaScript'],
+    demo: 'projects/dominos/index.html',
+    github: 'https://github.com/ademsouagui13-cyber/dominos-game',
+    statut_fr: 'Jouable + code Python',
+    statut_en: 'Playable + Python source'
   },
   {
-    id: "system-benchmark-tool",
-    titre_fr: "Inspecteur Système & Benchmark Matériel",
-    titre_en: "System Inspector & Hardware Benchmark",
-    categorie: "logiciel",
-    nomCategorie_fr: "Outil Logiciel & Système",
-    nomCategorie_en: "Software & System Tool",
-    annee: "2026",
-    description_fr: "Outil de diagnostic client en JavaScript pur : extraction GPU via WebGL, stress test mathématique CPU, mesure réelle des FPS sur Canvas, audit DOM, stockage local et état réseau.",
-    description_en: "Native JavaScript hardware diagnostic suite: WebGL GPU inspection, CPU compute stress test, real-time Canvas FPS measurement, DOM audit, local storage check, and network status.",
-    technologies: ["JavaScript ES6+", "WebGL Diagnostics", "Canvas FPS Probe", "CPU Stress Test"],
-    lienGithub: "https://github.com/ademsouagui13-cyber/portfolio-web-client/blob/main/js/main.js",
-    estOutilInteractif: true,
-    statut_fr: "Outil interactif",
-    statut_en: "Interactive tool",
-    architecture_fr: "Suite de micro-benchmarks asynchrones mesurant l'exécution mathématique CPU et la régularité du rafraîchissement via requestAnimationFrame.",
-    architecture_en: "Asynchronous micro-benchmark pipeline profiling mathematical CPU throughput and requestAnimationFrame refresh stability.",
-    defi_fr: "Produire des mesures matérielles réalistes directement depuis le navigateur sans bloquer le thread d'affichage.",
-    defi_en: "Producing real hardware and frame-timing metrics directly in the browser without blocking UI responsiveness."
+    id: 'citeflux',
+    cat: 'logiciel',
+    annee: '2026',
+    titre_fr: 'CitéFlux — mobilité urbaine',
+    titre_en: 'CitéFlux — urban mobility',
+    desc_fr: "Application C# (.NET) construite autour des principes SOLID : hiérarchie de véhicules, stratégies de tarification interchangeables et douze tests unitaires.",
+    desc_en: 'C# (.NET) application built around SOLID principles: vehicle hierarchy, interchangeable pricing strategies and twelve unit tests.',
+    tech: ['C# / .NET', 'POO', 'SOLID', 'xUnit'],
+    github: 'https://github.com/ademsouagui13-cyber/citeflux-gestion-mobilite',
+    statut_fr: '12 tests sur 12',
+    statut_en: '12 of 12 tests passing'
   },
   {
-    id: "ruleheist-ue5",
-    titre_fr: "RuleHeist / TheStartOfGreatness",
-    titre_en: "RuleHeist / TheStartOfGreatness",
-    categorie: "gamedev",
-    nomCategorie_fr: "Jeux Vidéo & C++",
-    nomCategorie_en: "Video Games & C++",
-    annee: "2026",
-    description_fr: "Jeu d'aventure solo en labyrinthe procédural sous Unreal Engine 5.8 (C++ & Blueprints). Exploration, gestion des ressources et du bruit, ennemis avec IA de perception et checkpoints tactiques.",
-    description_en: "Solo procedural maze adventure developed with Unreal Engine 5.8 (C++ & Blueprints). Features dynamic labyrinth generation, resource & noise management, enemy perception AI, and tactical checkpoints.",
-    technologies: ["Unreal Engine 5.8", "C++", "Blueprints", "IA Perception", "DataTables"],
-    lienGithub: "https://github.com/ademsouagui13-cyber/ruleheist-mazecore-ue5",
-    estOutilInteractif: false,
-    hasDetailsModal: true,
-    statut_fr: "En développement actif",
-    statut_en: "Active development",
-    detailsStatus_fr: "En cours de développement actif (Unreal Engine 5.8)",
-    detailsStatus_en: "Actively in development (Unreal Engine 5.8)",
-    detailsConcept_fr: "RuleHeist / TheStartOfGreatness (nom de code MazeCore) est un jeu solo d'exploration et de survie dans un labyrinthe généré de manière procédurale à chaque partie. L'objectif du joueur est de s'orienter, gérer son équipement, contrôler le bruit qu'il génère pour ne pas alerter les ennemis, éviter les pièges et poser stratégiquement un nombre limité de checkpoints avant d'atteindre la sortie.",
-    detailsConcept_en: "RuleHeist / TheStartOfGreatness (codename MazeCore) is a solo procedural maze exploration and survival game where every run generates a brand-new labyrinth. Players navigate the maze, manage limited gear, control sound emissions to evade enemy perception AI, avoid traps, and strategically place limited checkpoint items to reach the exit.",
-    detailsArch_fr: "L'architecture C++ modulaire sépare strictement les systèmes critiques : génération et validation de labyrinthe par seed (MazeGenerationSystem), contrôleurs IA de perception, gestionnaire de durabilité/bruit, interfaces d'interaction et profils de difficulté Facile / Normal / Difficile pilotés par DataTables.",
-    detailsArch_en: "Modular C++ architecture strictly separating core subsystems: seeded maze generation & validation (MazeGenerationSystem), AI perception controllers, noise/durability components, interaction interfaces, and Easy / Normal / Hard rules driven by DataTables.",
-    detailsProgress_fr: "Je suis toujours en train de travailler activement sur ce projet : les fondations C++ (génération, validation, personnages, système de checkpoints, bruit et conditions de victoire) sont en place, et je continue d'affiner le gameplay, l'IA ennemie et l'interface HUD.",
-    detailsProgress_en: "I am still actively working on this project: the core C++ architecture (procedural generation, validation, character movement, checkpoint items, noise emission, and victory systems) is implemented, while gameplay tuning, enemy AI behavior, and HUD polish are ongoing."
+    id: 'benchmark',
+    cat: 'logiciel',
+    annee: '2026',
+    titre_fr: 'Inspecteur système',
+    titre_en: 'System inspector',
+    desc_fr: "Outil de diagnostic intégré à ce site : détection du GPU via WebGL, stress test CPU, mesure réelle des FPS et vérification du stockage local.",
+    desc_en: 'Diagnostic tool built into this site: GPU detection through WebGL, CPU stress test, real FPS measurement and local storage check.',
+    tech: ['JavaScript ES6+', 'WebGL', 'Canvas', 'Performance API'],
+    action: 'benchmark',
+    github: 'https://github.com/ademsouagui13-cyber/portfolio-web-client/blob/main/js/main.js',
+    statut_fr: 'Outil interactif',
+    statut_en: 'Interactive tool'
+  },
+
+  /* ----------------------------------------------------------- JEU VIDÉO ---- */
+  {
+    id: 'ruleheist',
+    cat: 'gamedev',
+    annee: '2026',
+    titre_fr: 'RuleHeist / TheStartOfGreatness',
+    titre_en: 'RuleHeist / TheStartOfGreatness',
+    desc_fr: "Jeu d'exploration et de survie en labyrinthe procédural sous Unreal Engine 5. Génération par seed, gestion du bruit, IA de perception et checkpoints tactiques.",
+    desc_en: 'Procedural maze exploration and survival game in Unreal Engine 5. Seed-based generation, noise management, perception AI and tactical checkpoints.',
+    tech: ['Unreal Engine 5', 'C++', 'Blueprints', 'DataTables'],
+    github: 'https://github.com/ademsouagui13-cyber/ruleheist-mazecore-ue5',
+    action: 'details',
+    statut_fr: 'En développement',
+    statut_en: 'In development',
+    details: {
+      sub_fr: 'Unreal Engine 5 — projet personnel',
+      sub_en: 'Unreal Engine 5 — personal project',
+      status_fr: 'En cours de développement',
+      status_en: 'In development',
+      concept_fr: "Chaque partie génère un labyrinthe différent. Le joueur doit s'orienter, gérer un équipement limité, contrôler le bruit qu'il produit pour ne pas alerter les ennemis, éviter les pièges et placer un nombre restreint de checkpoints avant d'atteindre la sortie.",
+      concept_en: 'Every run generates a different maze. The player must navigate, manage limited gear, control the noise they produce to avoid alerting enemies, dodge traps and place a limited number of checkpoints before reaching the exit.',
+      arch_fr: "L'architecture C++ sépare les systèmes critiques : génération et validation du labyrinthe par seed, contrôleurs de perception des ennemis, composants de bruit et de durabilité, interfaces d'interaction, et profils de difficulté pilotés par DataTables.",
+      arch_en: 'The C++ architecture separates critical systems: seed-based maze generation and validation, enemy perception controllers, noise and durability components, interaction interfaces, and difficulty profiles driven by DataTables.',
+      progress_fr: "Les fondations C++ sont en place : génération procédurale, validation, déplacement du personnage, checkpoints, émission de bruit et conditions de victoire. Le travail en cours porte sur l'équilibrage du gameplay, l'IA ennemie et le HUD.",
+      progress_en: 'The C++ foundations are in place: procedural generation, validation, character movement, checkpoints, noise emission and victory conditions. Ongoing work covers gameplay balance, enemy AI and the HUD.'
+    }
   },
   {
-    id: "citeflux-solid",
-    titre_fr: "CitéFlux — Gestion de Mobilité Urbaine (POO & SOLID)",
-    titre_en: "CitéFlux — Urban Mobility Manager (OOP & SOLID)",
-    categorie: "logiciel",
-    nomCategorie_fr: "C# .NET & Logiciel",
-    nomCategorie_en: "C# .NET & Software",
-    annee: "2026",
-    description_fr: "Application complète en C# (.NET 9) appliquant les principes SOLID et la programmation orientée objet avancée : hiérarchie de véhicules, stratégies de tarification, événements et 12 tests unitaires validés.",
-    description_en: "Full C# (.NET 9) software solution applying SOLID design principles and advanced OOP: vehicle hierarchies, pricing strategies, domain events, repository persistence, and 12 passing unit tests.",
-    technologies: ["C# / .NET 9", "POO / SOLID", "Design Patterns", "xUnit Tests"],
-    lienGithub: "https://github.com/ademsouagui13-cyber/citeflux-gestion-mobilite",
-    estOutilInteractif: false,
-    statut_fr: "12/12 Tests réussis",
-    statut_en: "12/12 Tests passing",
-    architecture_fr: "Architecture découplée en CitéFlux.Core, CitéFlux.App et CitéFlux.Tests exploitant les patterns Strategy, Repository et Observer.",
-    architecture_en: "Decoupled CitéFlux.Core, CitéFlux.App, and CitéFlux.Tests architecture applying Strategy, Repository, and Observer patterns.",
-    defi_fr: "Respecter strictement les 5 principes SOLID tout en supportant plusieurs modes de facturation et la persistance JSON.",
-    defi_en: "Strictly honoring all 5 SOLID principles while supporting pluggable pricing strategies and JSON persistence."
-  },
-  {
-    id: "portfolio-web",
-    titre_fr: "Portfolio Développeur Bilingue (Vanilla Web)",
-    titre_en: "Bilingual Developer Showcase (Vanilla Web)",
-    categorie: "web",
-    nomCategorie_fr: "Web Client",
-    nomCategorie_en: "Client Web",
-    annee: "2026",
-    description_fr: "Vitrine professionnelle développée sans framework externe. Comprend un commutateur bilingue FR/EN complet sans rechargement, un thème clair/sombre, un filtrage dynamique et des démos intégrées.",
-    description_en: "Professional showcase built without external frameworks. Features complete zero-reload FR/EN bilingual switching, light/dark themes, live project filtering, and built-in interactive web demos.",
-    technologies: ["HTML5 Sémantique", "CSS3 Grid/Flex", "JavaScript ES6+", "i18n", "GitHub"],
-    lienGithub: "https://github.com/ademsouagui13-cyber/portfolio-web-client",
-    estOutilInteractif: false,
-    statut_fr: "Projet Web UA3",
-    statut_en: "UA3 Web Project",
-    architecture_fr: "Moteur i18n bidirectionnel avec balisage data-i18n, gestion fine de session via localStorage et modales interactives natives.",
-    architecture_en: "Bi-directional i18n dictionary engine via data-i18n attributes, localStorage session state retention, and native interactive modals.",
-    defi_fr: "Concevoir une interface riche, rapide et accessible sans dépendre de frameworks comme React ou Tailwind.",
-    defi_en: "Engineering a fast, accessible, resource-rich interface without relying on external frameworks."
-  },
-  {
-    id: "club-photo-web",
-    titre_fr: "Club Photo La Cité — Site & Inscription Web",
-    titre_en: "La Cité Photo Club — Web & Registration Lab",
-    categorie: "web",
-    nomCategorie_fr: "Web Client",
-    nomCategorie_en: "Client Web",
-    annee: "2026",
-    description_fr: "Site multipage réalisé dans le cadre du cours de programmation Web client : structure HTML5 sémantique, formulaire d'inscription structuré, navigation accessible et page de confirmation.",
-    description_en: "Multi-page web lab built for the Client Web Programming course: semantic HTML5 structure, structured registration form, accessible navigation, and confirmation workflow.",
-    technologies: ["HTML5 Sémantique", "Formulaires Web", "Accessibilité", "Architecture Multipage"],
-    lienGithub: "https://github.com/ademsouagui13-cyber/club-photo-web-lacite",
-    estOutilInteractif: false,
-    statut_fr: "Laboratoire Web Client",
-    statut_en: "Client Web Lab",
-    architecture_fr: "Découpage sémantique strict (header, nav, main, article, section) avec enchaînement de pages index, inscriptions et merci.",
-    architecture_en: "Strict semantic layout (header, nav, main, article, section) linking landing, registration, and confirmation views.",
-    defi_fr: "Structurer un parcours d'inscription clair et conforme W3C dès les fondations HTML5.",
-    defi_en: "Structuring a clear, W3C-compliant registration flow using pure semantic HTML5."
+    id: 'snake',
+    cat: 'gamedev',
+    annee: '2026',
+    titre_fr: 'Snake arcade',
+    titre_en: 'Snake arcade',
+    desc_fr: "Jeu d'arcade en Canvas 2D : boucle de jeu régulière, collisions sur grille, vitesse progressive, contrôles clavier et tactiles, meilleur score conservé.",
+    desc_en: 'Arcade game on Canvas 2D: steady game loop, grid collisions, progressive speed, keyboard and touch controls, persistent high score.',
+    tech: ['Canvas 2D', 'JavaScript ES6+', 'Game loop', 'localStorage'],
+    demo: 'projects/snake-game/index.html',
+    github: 'https://github.com/ademsouagui13-cyber/portfolio-web-client/tree/main/projects/snake-game',
+    statut_fr: 'Jouable en direct',
+    statut_en: 'Playable live'
   }
+
+  /* --------------------------------------------------------- CRÉATION ------
+     À compléter. Modèle d'entrée à dupliquer ici, puis décommenter la
+     catégorie "creation" tout en haut du fichier.
+
+  {
+    id: 'mon-projet',
+    cat: 'creation',
+    annee: '2026',
+    titre_fr: '',
+    titre_en: '',
+    desc_fr: '',
+    desc_en: '',
+    tech: [''],
+    lien: '',            // lien externe (vidéo, galerie, morceau)
+    lienLabel_fr: 'Voir',
+    lienLabel_en: 'View',
+    statut_fr: '',
+    statut_en: ''
+  }
+
+  ------------------------------------------------------------------------- */
 ];
