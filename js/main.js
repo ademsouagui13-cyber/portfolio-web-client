@@ -833,34 +833,43 @@ function initFormulaire() {
       '&body=' + encodeURIComponent(corps);
   }
 
-  /** POST vers Web3Forms. Renvoie { ok } ou { ok:false, raison }. */
+  /** POST vers Web3Forms. Renvoie { ok } ou { ok:false, raison }.
+   *
+   *  Le corps doit être un FormData, pas du JSON. Avec `Content-Type:
+   *  application/json`, le navigateur envoie d'abord une requête OPTIONS
+   *  (preflight) que Web3Forms rejette — le formulaire échouait en « réseau
+   *  coupé » alors que le service répondait très bien. En multipart, l'envoi
+   *  est une requête simple : pas de preflight, donc pas de blocage.
+   *  Et surtout : ne pas fixer Content-Type soi-même, le navigateur doit
+   *  ajouter la frontière lui-même. */
   async function poster(d) {
     const controleur = new AbortController();
     const minuteur = setTimeout(() => controleur.abort(), DELAI);
 
+    const corps = new FormData();
+    corps.append('access_key', CLE);
+    corps.append('subject', 'Portfolio — ' + (d.sujet || 'Nouveau message'));
+    corps.append('from_name', d.nom);
+    corps.append('name', d.nom);
+    corps.append('email', d.email);
+    corps.append('replyto', d.email);
+    corps.append('message', d.message);
+    // Deux pièges : celui de Web3Forms, et le nôtre plus haut.
+    corps.append('botcheck', '');
+
     try {
       const reponse = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: { 'Accept': 'application/json' },
         signal: controleur.signal,
-        body: JSON.stringify({
-          access_key: CLE,
-          subject: 'Portfolio — ' + (d.sujet || 'Nouveau message'),
-          from_name: d.nom,
-          name: d.nom,
-          email: d.email,
-          replyto: d.email,
-          message: d.message,
-          // Deux pièges : celui de Web3Forms, et le nôtre plus haut.
-          botcheck: false
-        })
+        body: corps
       });
 
       let data = null;
       try { data = await reponse.json(); } catch (err) { data = null; }
 
       // Web3Forms répond 200 avec { success: true }. Une erreur applicative
-      // (clé invalide, quota) arrive aussi en JSON, avec un message lisible.
+      // (clé invalide, domaine non autorisé, quota) arrive aussi en JSON.
       if (reponse.ok && data && data.success === true) return { ok: true };
       return { ok: false, raison: (data && data.message) || ('HTTP ' + reponse.status) };
     } catch (err) {
