@@ -96,10 +96,19 @@ portfolio-web-client/
   Le hero reste sur une colonne jusqu'à 860 px : sur une tablette en portrait,
   deux colonnes serraient trop le nom contre le portrait.
 - Thème clair blanc/vert, thème sombre noir/orange. Boutons tactiles de 44 px minimum et champs de 16 px.
-- **Fond vivant** sur cinq couches : quatre aurores en dégradés radiaux qui
+- **Fond vivant** sur six couches : quatre aurores en dégradés radiaux qui
   dérivent (26 à 48 s), grille technique masquée en radial, courbes de signal en
-  tirets, halo qui suit le curseur et grain de papier en SVG inline. Aucune
-  boucle Canvas, aucune image téléchargée.
+  tirets, halo qui suit le curseur et grain de papier en SVG inline. Une seule
+  image est dessinée en JavaScript, le champ de courant (voir plus bas).
+- **Champ de courant** : cent vingt filaments qui suivent un champ d'angles
+  dérivé de deux sinusoïdes croisées, et s'écartent doucement du curseur. Chaque
+  filament garde ses trente-quatre derniers points, redessinés à chaque image —
+  la version avec estompe par composition alpha coûtait cinquante images par
+  seconde à elle seule. Le canvas tourne en demi-résolution puis est étiré en
+  CSS : quatre fois moins de pixels et des traits naturellement adoucis. Il vit
+  hors de `.ambient`, sinon il forçait une recomposition de tout le fond.
+  Un **régulateur** compte les images réellement produites après quatre secondes
+  et allège le champ, ou le retire, si la machine ne suit pas.
 - Les sections sont semi-transparentes (`color-mix`, variable `--veil`) : le fond
   reste visible sur toute la page, pas seulement dans l'accueil.
 - Le fond tourne **en permanence** : il n'y a pas de bouton dans la barre. La

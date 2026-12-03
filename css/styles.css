@@ -131,6 +131,18 @@ button:disabled { cursor: wait; opacity: .6; }
   -webkit-mask-image: radial-gradient(115% 85% at 50% 28%, #000 12%, transparent 76%);
 }
 
+.ambient__flux {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: .8;
+  /* Le champ s'éteint vers le bas : dense derrière le titre, absent derrière
+     le texte long. C'est ce qui l'empêche de « prendre de la place ». */
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 88%);
+}
+[data-theme="dark"] .ambient__flux { opacity: .62; }
+
 .ambient__signal { position: absolute; inset: -8%; width: 116%; height: 116%; opacity: var(--signal-opacity); transform: translate3d(calc(var(--scroll, 0) * .03px), 0, 0); }
 .ambient__lines { transform-origin: center; animation: signal-drift 26s ease-in-out infinite alternate; }
 .ambient__trace { stroke-dasharray: 110 1900; animation: signal-flow 15s linear infinite; opacity: .7; }
@@ -194,7 +206,9 @@ button:disabled { cursor: wait; opacity: .6; }
 
 /* Palette ouverte : le fond recule d'un cran. Le regard se pose sur la liste. */
 html.cmd-open .ambient { opacity: .42; transform: scale(1.04); }
+html.cmd-open .ambient__flux { opacity: .28; }
 .ambient { transition: opacity .32s ease, transform .5s cubic-bezier(.22, 1, .36, 1); }
+.ambient__flux { transition: opacity .32s ease; }
 
 /* Boutons : 44 px minimum pour le tactile */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 12px 18px; border: 1px solid transparent; font: 500 11px/1.45 var(--f-mono); letter-spacing: .065em; text-transform: uppercase; text-align: center; transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast); }

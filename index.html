@@ -77,6 +77,12 @@
     <div class="ambient__grain"></div>
   </div>
 
+  <!-- Champ de courant : des filaments qui dérivent et s'écartent du curseur.
+       Volontairement hors de `.ambient` : mêlé aux six autres couches animées,
+       il forçait une recomposition de tout le fond à chaque image. Seul, il
+       tient ses soixante images par seconde. -->
+  <canvas class="ambient__flux" id="flux" aria-hidden="true"></canvas>
+
   <!-- ======================================================================
        EN-TÊTE
        ====================================================================== -->

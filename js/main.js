@@ -1749,6 +1749,193 @@ function initPalette() {
 }
 
 /* ----------------------------------------------------------------------------
+   12. CHAMP DE COURANT
+   Des filaments qui suivent un champ d'angles dérivé de deux sinusoïdes
+   croisées. Chaque particule laisse une traînée que l'on estompe à chaque
+   image avec un rectangle presque transparent — c'est ce qui donne la texture
+   de soie plutôt qu'un trait net.
+
+   Coût : cent dix traits de trois pixels, aucune image, aucune bibliothèque.
+   Le champ s'efface vers le bas en CSS, donc il ne passe jamais derrière un
+   paragraphe.
+   ---------------------------------------------------------------------------- */
+function initFlux() {
+  const canvas = $('#flux');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const mobile = window.matchMedia('(max-width: 699px)').matches;
+  const NOMBRE = mobile ? 45 : 120;
+  const VITESSE = 1.35;
+  const PORTEE = 38000;   // rayon d'influence du curseur, au carré
+  const QUEUE = 34;       // points mémorisés par filament : c'est la longueur du fil
+  // Demi-résolution, étirée en CSS. Quatre fois moins de pixels à effacer à
+  // chaque image, et des traits naturellement adoucis : c'est plus rapide et
+  // plus beau qu'un rendu pleine résolution.
+  const ECHELLE = 0.5;
+
+  let largeur = 0;
+  let hauteur = 0;
+  let teinte = '#156B40';
+  let particules = [];
+  let temps = 0;
+  let pointeurX = -9999;
+  let pointeurY = -9999;
+
+  // Régulateur : on ne suppose pas que la machine suivra. On compte les images
+  // réellement produites et on s'allège si besoin. Mieux vaut un fond plus
+  // discret qu'une page qui saccade.
+  let vivant = true;
+  let images = 0;
+  let dernierControle = 0;
+  let ajuste = false;
+
+  const actif = () => vivant && document.documentElement.dataset.motion !== 'off' && !document.hidden;
+
+  /** La couleur vient du thème : une seule lecture, puis on écoute l'attribut. */
+  function lireTeinte() {
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    if (v) teinte = v;
+  }
+
+  function nouvelle() {
+    return {
+      x: Math.random() * largeur,
+      y: Math.random() * hauteur,
+      pts: [],
+      age: 0,
+      vie: 220 + Math.random() * 400,
+      finesse: 1 + Math.random() * 1.2
+    };
+  }
+
+  function mesurer() {
+    largeur = canvas.clientWidth;
+    hauteur = canvas.clientHeight;
+    canvas.width = Math.max(1, Math.round(largeur * ECHELLE));
+    canvas.height = Math.max(1, Math.round(hauteur * ECHELLE));
+    ctx.setTransform(ECHELLE, 0, 0, ECHELLE, 0, 0);
+    ctx.clearRect(0, 0, largeur, hauteur);
+    particules = Array.from({ length: NOMBRE }, nouvelle);
+  }
+
+  /** Champ d'angles. Deux sinusoïdes croisées et une diagonale : le motif est
+   *  stable d'une machine à l'autre, contrairement à un bruit aléatoire. */
+  function angle(x, y, t) {
+    return Math.sin(x * 0.0016 + t * 0.00011) * 1.7
+         + Math.cos(y * 0.0021 - t * 0.00015) * 1.7
+         + Math.sin((x + y) * 0.0009 + t * 0.00007) * 1.1;
+  }
+
+  function dessiner() {
+    requestAnimationFrame(dessiner);
+    if (!actif()) return;
+
+    temps += 16;
+
+    // Contrôle de charge, après la mise en route (le chargement fausse la
+    // première mesure) puis une seule fois.
+    const maintenant = performance.now();
+    if (!dernierControle) dernierControle = maintenant;
+    images += 1;
+    if (!ajuste && maintenant - dernierControle > 4000) {
+      ajuste = true;
+      const fps = images / ((maintenant - dernierControle) / 1000);
+      if (fps < 20) {
+        // La machine ne suit pas : on retire le champ plutôt que de la faire ramer.
+        vivant = false;
+        canvas.style.display = 'none';
+        return;
+      }
+      if (fps < 38) {
+        // Juste en dessous du confort : moitié moins de filaments.
+        particules.length = Math.round(NOMBRE * 0.45);
+      }
+    }
+
+    // Pas d'estompe par composition alpha : elle coûtait cinquante images par
+    // seconde à elle seule. On efface franchement et on redessine la queue de
+    // chaque filament à partir de ses points mémorisés — même résultat, sans
+    // mélange de pixels.
+    ctx.clearRect(0, 0, largeur, hauteur);
+
+    ctx.strokeStyle = teinte;
+    ctx.globalAlpha = 0.3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 0; i < particules.length; i += 1) {
+      const p = particules[i];
+      const a = angle(p.x, p.y, temps);
+      let dx = Math.cos(a) * VITESSE;
+      let dy = Math.sin(a) * VITESSE;
+
+      // Le curseur écarte doucement les filaments : le fond réagit sans qu'on
+      // ait besoin de cliquer dessus.
+      const ecartX = p.x - pointeurX;
+      const ecartY = p.y - pointeurY;
+      const d2 = ecartX * ecartX + ecartY * ecartY;
+      if (d2 < PORTEE && d2 > 1) {
+        const force = (1 - d2 / PORTEE) * 1.5;
+        const d = Math.sqrt(d2);
+        dx += (ecartX / d) * force;
+        dy += (ecartY / d) * force;
+      }
+
+      p.x += dx;
+      p.y += dy;
+      p.age += 1;
+
+      p.pts.push(p.x, p.y);
+      if (p.pts.length > QUEUE * 2) p.pts.splice(0, 2);
+
+      if (p.age > p.vie || p.x < -30 || p.x > largeur + 30 || p.y < -30 || p.y > hauteur + 30) {
+        Object.assign(p, nouvelle());
+      }
+
+      if (p.pts.length < 4) continue;
+
+      ctx.beginPath();
+      ctx.lineWidth = p.finesse;
+      ctx.moveTo(p.pts[0], p.pts[1]);
+      for (let k = 2; k < p.pts.length; k += 2) {
+        ctx.lineTo(p.pts[k], p.pts[k + 1]);
+      }
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  new MutationObserver(lireTeinte).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme']
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    pointeurX = e.clientX;
+    pointeurY = e.clientY;
+  }, { passive: true });
+
+  window.addEventListener('pointerleave', () => {
+    pointeurX = -9999;
+    pointeurY = -9999;
+  });
+
+  let attente = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(attente);
+    attente = setTimeout(mesurer, 180);
+  });
+
+  lireTeinte();
+  mesurer();
+  dessiner();
+}
+
+/* ----------------------------------------------------------------------------
    DÉMARRAGE
    ---------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
@@ -1763,6 +1950,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initModales();
   initCopieCourriel();
   initPalette();
+  initFlux();
   initAnnee();
   initHorloge();
   initReveal();
