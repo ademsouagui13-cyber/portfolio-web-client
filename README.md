@@ -23,6 +23,12 @@ cd portfolio-web-client
 Puis ouvrir `index.html` dans le navigateur. Aucune installation, aucun build,
 aucune dépendance : le site est du HTML, du CSS et du JavaScript natifs.
 
+Deux pages, dans cet ordre :
+
+1. **`index.html`** — la page d'ouverture : le nom, ce que je fais, et le récit
+   qui explique pourquoi mes intérêts partent dans plusieurs directions.
+2. **`portfolio.html`** — le portfolio complet (5 sections, projets, contact).
+
 Tous les chemins sont **relatifs** (`css/styles.css`, `js/main.js`,
 `projects/...`) pour que le site fonctionne aussi bien en local qu'en ligne sur
 GitHub Pages.
@@ -45,14 +51,17 @@ déjà rempli. Le site ne casse jamais, mais rien n'arrive automatiquement.
 
 ```text
 portfolio-web-client/
-├── index.html              page unique, 5 sections + pied de page
+├── index.html              page d'ouverture : nom, rôle, récit, porte d'entrée
+├── portfolio.html          portfolio complet, 5 sections + pied de page
 ├── css/
-│   └── styles.css          feuille de styles externe (variables, grid, responsive)
+│   ├── styles.css          feuille de styles du portfolio (variables, grid, responsive)
+│   └── intro.css           feuille de styles de l'ouverture (autonome)
 ├── js/
 │   ├── i18n.js             dictionnaire bilingue FR / EN
 │   ├── contact-config.js   clé d'envoi du formulaire (seul fichier à toucher)
 │   ├── projets-data.js     données des projets (tableau d'objets)
 │   ├── competences-data.js données des compétences (domaines, niveaux, contextes)
+│   ├── intro.js            ouverture : thème, ligne de rôle, apparitions
 │   └── main.js             logique : DOM, filtres, formulaire, modales, thème
 ├── assets/
 │   ├── CV_Adem.pdf         CV téléchargeable
@@ -66,7 +75,40 @@ portfolio-web-client/
 
 ---
 
-## Les sections du site
+## La page d'ouverture (`index.html`)
+
+Une page séparée, volontairement plus calme que le portfolio : ici c'est la
+typographie qui travaille, pas les effets. Son rôle est de répondre à une
+question que le portfolio ne réglait pas — *pourquoi tant de domaines
+différents ?*
+
+| Bloc | Contenu |
+|------|---------|
+| Ouverture | Nom en deux lignes (lettres animées une par une), ligne de rôle qui tourne, accroche, deux appels à l'action, « Défiler » |
+| Récit | « Je n'ai pas un parcours droit. » — quatre paragraphes qui relient réparation, construction et création |
+| Piliers | Réparer / Construire / Raconter — trois façons de travailler, pas trois CV |
+| Chiffres | 8 projets, 5 langages, 3 démos jouables, 4 langues |
+| Porte | Un seul bouton vers `portfolio.html` |
+
+Détails techniques :
+
+- **Aucune dépendance** : `css/intro.css` et `js/intro.js` sont autonomes, la
+  page ne charge ni `styles.css` ni `main.js`.
+- **Même thème** : la clé `localStorage` `adem-portfolio-theme` est partagée
+  avec le portfolio, donc le choix clair/sombre suit d'une page à l'autre.
+  Le thème est appliqué par un script dans le `<head>`, avant le premier
+  rendu, pour éviter le flash blanc en mode sombre.
+- **Sans JavaScript, tout reste lisible** : les apparitions au défilement ne
+  s'activent que si `intro.js` a posé la classe `js-reveal` sur `<html>`.
+  Testé avec JavaScript désactivé : opacité 1 partout.
+- **La ligne de rôle se met en pause** quand l'onglet passe en arrière-plan ou
+  quand la ligne sort de l'écran (`IntersectionObserver`).
+- **`prefers-reduced-motion`** : plus d'animation de lettres, plus de rotation
+  animée, plus d'apparition au défilement.
+- Le logo du portfolio renvoie vers `index.html` ; l'ouverture mène au
+  portfolio par deux boutons (haut et bas de page).
+
+---
 
 | # | Section | Ancre | Contenu |
 |---|---------|-------|---------|
